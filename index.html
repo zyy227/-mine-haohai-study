@@ -19,7 +19,7 @@
     <link rel="stylesheet" href="assets/hh-mobile.css?v=20261123b">
     <link rel="stylesheet" href="assets/hh-polish.css?v=20261124d">
     <link rel="stylesheet" href="assets/stellar.css?v=20261124c">
-    <link rel="stylesheet" href="assets/hh-design.css?v=20261128a">
+    <link rel="stylesheet" href="assets/hh-design.css?v=20261128b">
     <title>浩海 study · 校园课程与组队</title>
     <style>
         /* 星空页关键兜底：即使 stellar.css 因缓存/网络没加载，也不会把
@@ -264,38 +264,16 @@
         /* 🌟 AI 助手专属样式 */
         /* ========================================== */
         #ai-ball {
-            position: fixed; right: 28px; bottom: 28px; width: 82px; height: 82px; border-radius: 50%;
+            position: fixed; right: 24px; bottom: 24px; width: 60px; height: 60px; border-radius: 50%;
             background: radial-gradient(circle at 35% 28%, #1e4a8f 0%, #0d2a63 45%, #061436 100%);
             color: white; display: flex; align-items: center; justify-content: center;
             cursor: grab; z-index: 10001;
-            box-shadow: 0 0 24px rgba(90,170,255,0.75), 0 0 50px rgba(60,140,255,0.35), inset 0 2px 6px rgba(180,220,255,0.5), inset 0 -4px 10px rgba(0,20,70,0.6);
-            user-select: none; transition: transform 0.2s, box-shadow 0.25s;
-            animation: ai-breathe 3s ease-in-out infinite;
+            box-shadow: 0 2px 12px rgba(40,110,220,0.35);
+            user-select: none; transition: transform 0.2s;
         }
-        /* 外层旋转光环（球的边缘） */
-        #ai-ball::after {
-            content:''; position:absolute; inset:-7px; border-radius:50%;
-            background: conic-gradient(from 0deg, #7ee8ff, #2f8fff, #b39bff, #7ee8ff, #2f8fff, #b39bff, #7ee8ff);
-            -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 5px));
-            mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 5px));
-            animation: ai-flow 2.6s linear infinite; pointer-events:none;
-        }
-        /* 星球周围紧贴的一圈旋转光环（青蓝科技感） */
-        .ai-chip-ring {
-            position: absolute; width: 74px; height: 74px; border-radius: 50%;
-            background: conic-gradient(from 0deg, #7ee8ff, #2f8fff, #b39bff, #7ee8ff, #2f8fff, #7ee8ff);
-            -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
-            mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
-            animation: ai-flow 1.8s linear infinite reverse; pointer-events: none;
-        }
-        @keyframes ai-flow { to { transform: rotate(360deg); } }
-        @keyframes ai-breathe {
-            0%,100% { box-shadow: 0 0 24px rgba(90,170,255,0.75), 0 0 50px rgba(60,140,255,0.35), inset 0 2px 6px rgba(180,220,255,0.5), inset 0 -4px 10px rgba(0,20,70,0.6); }
-            50%     { box-shadow: 0 0 34px rgba(110,190,255,1), 0 0 68px rgba(60,140,255,0.55), inset 0 2px 6px rgba(200,235,255,0.65), inset 0 -4px 10px rgba(0,20,70,0.6); }
-        }
-        #ai-ball:hover { transform: scale(1.08); }
-        #ai-ball:active { cursor: grabbing; transform: scale(1.14); }
-        .ai-chip-icon { width: 70px; height: 70px; object-fit: cover; border-radius: 50%; pointer-events: none; box-shadow: 0 0 12px rgba(120,200,255,0.9); z-index: 1; }
+        #ai-ball:hover { transform: scale(1.06); }
+        #ai-ball:active { cursor: grabbing; transform: scale(1.1); }
+        .ai-chip-icon { width: 50px; height: 50px; object-fit: cover; border-radius: 50%; pointer-events: none; z-index: 1; }
 
         #ai-chat-panel {
             position: fixed; right: auto; bottom: auto; width: 350px; height: 500px;
@@ -434,9 +412,8 @@
             .modal-content { padding: 18px; }
 
             /* --- AI 悬浮球与面板：贴边小尺寸 + 全宽面板 --- */
-            #ai-ball { width: 68px; height: 68px; right: 16px; bottom: 16px; }
-            .ai-chip-icon { width: 58px; height: 58px; }
-            .ai-chip-ring { width: 62px; height: 62px; }
+            #ai-ball { width: 52px; height: 52px; right: 16px; bottom: 16px; }
+            .ai-chip-icon { width: 42px; height: 42px; }
             #ai-chat-panel {
                 position: fixed !important;
                 left: 8px !important;
@@ -800,7 +777,7 @@
     <!-- ================= 🌟 AI 助手区 ================= -->
     <!-- 悬浮球 -->
     <div id="ai-ball">
-        <span class="ai-chip-ring"></span>
+
         <img class="ai-chip-icon" src="ai-orb.jpg" alt="AI 助手">
     </div>
 
@@ -2845,7 +2822,7 @@ const FALLBACK_MODEL = 'openrouter/free';
 <script src="assets/hh-mobile.js?v=20261123b"></script>
 <script src="assets/hh-polish.js?v=20261124d"></script>
 <script src="assets/hh-icons.js?v=20261128a"></script>
-<script src="assets/hh-mobile-fix.js?v=20261128a"></script>
+<script src="assets/hh-mobile-fix.js?v=20261128b"></script>
 <script>
     // PWA：注册 Service Worker（只在 https 下），并在已安装/APK 内隐藏“下载手机版”入口
     (function () {
