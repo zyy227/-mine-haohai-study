@@ -75,15 +75,20 @@
       } catch (e) { /* 插件不可用则回退本页 */ }
     }
 
-    if (app || CFG.forceSelf) {
-      // 兜底1：部分 Capacitor 版本会把 _blank 转交系统处理，先试一次
-      try { if (window.open(url, '_blank')) return true; } catch (e) {}
-      // 兜底2：本页直开（可预览类型有效；对下载文件旧版 App 可能无反应）
+    if (app) {
+      // WebView 无法处理下载类文件（.doc/.pdf 等）：直接导航会白屏卡死。
+      // 旧版 App 没有系统浏览器插件时，只对可预览类型本页打开，其余给升级提示。
+      var previewable = /\.(png|jpe?g|gif|webp|bmp|svg|txt|html?)(\?|#|$)/i.test(url);
+      if (!previewable) {
+        if (typeof window.showToast === 'function') window.showToast('该文件需更新 App 后才能打开（新版本会用系统浏览器打开文件）', 'info');
+        else if (typeof window.p0Toast === 'function') window.p0Toast('该文件需更新 App 后才能打开（新版本会用系统浏览器打开文件）', 'info');
+        return false;
+      }
       window.location.href = url;
-      setTimeout(function () {
-        if (typeof window.showToast === 'function') window.showToast('若页面没有打开，请更新 App 到最新版本后重试', 'info');
-        else if (typeof window.p0Toast === 'function') window.p0Toast('若页面没有打开，请更新 App 到最新版本后重试', 'info');
-      }, 1500);
+      return true;
+    }
+    if (CFG.forceSelf) {
+      window.location.href = url;
       return true;
     }
 
