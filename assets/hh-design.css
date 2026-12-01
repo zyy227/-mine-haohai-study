@@ -54,7 +54,9 @@ button .hh-ico, a .hh-ico { pointer-events: none; }
 /* 主界面正文留出固定导航栏的高度，避免第一屏被遮挡（高度由脚本按实测值设置） */
 #main-screen { padding-top: var(--hh-nav-h, 64px) !important; }
 @media (min-width: 821px) {
-  .navbar { position: static !important; }
+  /* relative 而非 static：不脱离文档流（布局不变），但可作为 .stellar-nav-btn 的定位锚点，
+     避免"🌌 星空"按钮 absolute 居中时错锚到整页、悬浮在内容中间 */
+  .navbar { position: relative !important; }
   #main-screen { padding-top: 0 !important; }
 }
 /* 标题"浩海study"：强制横向、不压缩、不换行 */
