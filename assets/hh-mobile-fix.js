@@ -14,7 +14,7 @@
   'use strict';
 
   var DEFAULT = {
-    enableSplashSkip: false,   // 默认保留"启动页→首页"流程；如需跳过改为 true
+    enableSplashSkip: true,    // 手机打开 App 自动直达主界面，跳过启动页动画（配合无图启动屏）
     splashDelay: 120,
     moveAdminToMine: true,
     enableNavStickFix: true
