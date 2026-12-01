@@ -80,6 +80,34 @@ for root, _dirs, files in os.walk(RES):
             open(path, "w", encoding="utf-8").write(s)
             changed.append(path)
 
+# 4) 兜底：把 capacitor-assets 生成的所有 splash 图片覆盖为纯深蓝 PNG。
+#    即使上面 styles.xml 替换未命中（item 名/结构变化），系统 splash 也没有蓝 X 可显示。
+def solid_png(path, rgb, w=1080, h=1920):
+    # 手写最小 PNG（RGB 纯色），不依赖 PIL
+    import struct
+    import zlib
+    def chunk(typ, data):
+        return (struct.pack('>I', len(data)) + typ + data
+                + struct.pack('>I', zlib.crc32(typ + data) & 0xffffffff))
+    row = b'\x00' + bytes(rgb) * w          # 每行：filter 0 + 像素
+    png = (b'\x89PNG\r\n\x1a\n'
+           + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0))
+           + chunk(b'IDAT', zlib.compress(row * h, 9))
+           + chunk(b'IEND', b''))
+    with open(path, 'wb') as f:
+        f.write(png)
+
+BG_RGB = (10, 34, 71)   # #0a2247
+for root, _dirs, files in os.walk("android"):
+    for fn in files:
+        low = fn.lower()
+        if low.startswith("splash") and low.endswith(".png") and low != "splash_transparent.png":
+            try:
+                solid_png(os.path.join(root, fn), BG_RGB)
+                changed.append(os.path.join(root, fn))
+            except Exception as e:
+                print("skip splash image:", e)
+
 print("splash patched:", len(changed), "file(s)")
 for p in changed:
     print("  -", p.replace("\\", "/"))
