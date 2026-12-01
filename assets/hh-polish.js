@@ -200,6 +200,8 @@
     var cloud = wrap.querySelector('.hh-cloud-inner');
     var eyes = wrap.querySelectorAll('.hh-cloud-eye');
 
+    // 眼睛跟随只在 PC 端有意义；手机端跳过，省掉一个常驻全局监听
+    if (isMobile()) return;
     document.addEventListener('mousemove', function (e) {
       var r = ball.getBoundingClientRect();
       var cx = r.left + r.width / 2;
