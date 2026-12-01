@@ -76,7 +76,14 @@
     }
 
     if (app || CFG.forceSelf) {
+      // 兜底1：部分 Capacitor 版本会把 _blank 转交系统处理，先试一次
+      try { if (window.open(url, '_blank')) return true; } catch (e) {}
+      // 兜底2：本页直开（可预览类型有效；对下载文件旧版 App 可能无反应）
       window.location.href = url;
+      setTimeout(function () {
+        if (typeof window.showToast === 'function') window.showToast('若页面没有打开，请更新 App 到最新版本后重试', 'info');
+        else if (typeof window.p0Toast === 'function') window.p0Toast('若页面没有打开，请更新 App 到最新版本后重试', 'info');
+      }, 1500);
       return true;
     }
 
