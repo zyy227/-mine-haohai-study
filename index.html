@@ -1042,14 +1042,16 @@ const FALLBACK_MODEL = 'openrouter/free';
             } catch (_) {}
         }
         // 生成头像 HTML：有头像显示图片，否则显示首字（优先昵称，回退邮箱前缀）
+        // 点击头像直接跳转到「我的」页（未登录时会显示登录引导）
         function avatarHtml(user, sizeClass) {
             const cls = 'auth-avatar' + (sizeClass ? ' ' + sizeClass : '');
+            const tap = ' onclick="p0Show(\'mine\')"';
             if (user && user.avatar_url) {
-                return '<img class="' + cls + ' avatar-img" src="' + escapeHtml(safeUrl(user.avatar_url)) +
+                return '<img class="' + cls + ' avatar-img" style="cursor:pointer"' + tap + ' src="' + escapeHtml(safeUrl(user.avatar_url)) +
                     '" alt="头像" onerror="this.style.display=\'none\';this.nextElementSibling&&(this.nextElementSibling.style.display=\'inline-flex\')">' +
-                    '<span class="' + cls + ' avatar-fallback" style="display:none">' + escapeHtml(avatarInitial(user)) + '</span>';
+                    '<span class="' + cls + ' avatar-fallback" style="display:none;cursor:pointer"' + tap + '>' + escapeHtml(avatarInitial(user)) + '</span>';
             }
-            return '<span class="' + cls + '">' + escapeHtml(avatarInitial(user)) + '</span>';
+            return '<span class="' + cls + '" style="cursor:pointer"' + tap + '>' + escapeHtml(avatarInitial(user)) + '</span>';
         }
         function avatarInitial(user) {
             const name = (typeof displayUserName === 'function')
@@ -2844,13 +2846,13 @@ const FALLBACK_MODEL = 'openrouter/free';
         </div>
     </div>
 <script>window.HH_OPEN = { useSystemBrowser: true };</script><!-- 手机 APP 内：文件下载/预览交给系统浏览器（WebView 内直接导航到文件链接会静默失败，表现为"点击没反应"） -->
-<script src="assets/hh-open.js?v=20261124a"></script>
+<script src="assets/hh-open.js?v=20261201a"></script>
 <script src="assets/p0.js?v=20261123b"></script>
 <script src="assets/hh-plus.js?v=20261123b"></script>
 <script src="assets/hh-mobile.js?v=20261123b"></script>
 <script src="assets/hh-polish.js?v=20261201a"></script>
 <script src="assets/hh-icons.js?v=20261128a"></script>
-<script src="assets/hh-mobile-fix.js?v=20261128b"></script>
+<script src="assets/hh-mobile-fix.js?v=20261201a"></script>
 <script>
     // PWA：注册 Service Worker（只在 https 下），并在已安装/APK 内隐藏“下载手机版”入口
     (function () {
