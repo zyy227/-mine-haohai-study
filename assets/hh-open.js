@@ -1,12 +1,7 @@
-/* 浩海 study · 统一文件打开入口 v1
-   解决问题：
-   1) 网页端点文件同时冒出两个标签页（一个空白）——统一成一个 window.open，去掉各处 target=_blank
-   2) 手机 APP（Capacitor WebView）点下载/预览没反应——WebView 会拦截 target=_blank，
-      改为本页 location.href 打开，保证一定有反应；浏览完按返回键回到站点
-   配置：window.HH_OPEN（在引入本文件前定义可覆盖）
-     - forceSelf: true 强制所有环境本页打开
-     - useSystemBrowser: true 且 APP 内装了 Capacitor Browser 插件时，用系统浏览器打开
-   依赖：index.html 的 safeUrl / trackMetric（缺失时自动降级，不报错）
+/* 浩海 study · 统一文件打开入口
+   APP 内打开顺序：原生 chooser（让用户选 QQ 浏览器/WPS）→ Browser 插件 → 本页/提示。
+   失败逐级回退，不把 WebView 卡在下载页。
+   配置：window.HH_OPEN 可覆盖 forceSelf / useSystemBrowser。
 */
 (function () {
   'use strict';
@@ -73,36 +68,42 @@
       var previewable = /\.(png|jpe?g|gif|webp|bmp|svg|txt|html?)(\?|#|$)/i.test(url);
       if (previewable) {
         window.location.href = absolute;
-      } else if (typeof window.showToast === 'function') {
-        window.showToast('当前版本无法直接预览该文件，请更新 App 后重试', 'info');
-      } else if (typeof window.p0Toast === 'function') {
-        window.p0Toast('当前版本无法直接预览该文件，请更新 App 后重试', 'info');
+      } else {
+        // doc/ppt 之类浏览器本身也预览不了，说清楚怎么办，别让用户干等
+        var msg = '浏览后没反应？请在系统弹窗里选 QQ 浏览器或 WPS 打开';
+        if (typeof window.showToast === 'function') window.showToast(msg, 'info');
+        else if (typeof window.p0Toast === 'function') window.p0Toast(msg, 'info');
       }
     }
 
-    // APP 内：优先系统浏览器；Browser 插件不可用时不会把 WebView 卡死
-    if (app && CFG.useSystemBrowser && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Browser) {
-      try {
-        if (typeof window.showToast === 'function') {
-          window.showToast('正在用系统浏览器打开文件…', 'info');
-        }
-        var opening = window.Capacitor.Plugins.Browser.open({ url: absolute });
-        if (opening && typeof opening.catch === 'function') {
-          opening.catch(function () { fallback(); });
-        }
-        return true;
-      } catch (e) { /* 插件异常则回退 */ }
+    function plugins() {
+      return (window.Capacitor && window.Capacitor.Plugins) || {};
+    }
+
+    function tryBrowser() {
+      var Browser = plugins().Browser;
+      if (CFG.useSystemBrowser && Browser && typeof Browser.open === 'function') {
+        try {
+          var opening = Browser.open({ url: absolute });
+          if (opening && typeof opening.catch === 'function') opening.catch(fallback);
+          return;
+        } catch (e) { /* 继续往下 */ }
+      }
+      fallback();
     }
 
     if (app) {
-      // 没有 Browser 插件时，只有图片/文本允许本页打开；PDF/DOC 明确提示，不跳转
-      var previewable = /\.(png|jpe?g|gif|webp|bmp|svg|txt|html?)(\?|#|$)/i.test(url);
-      if (!previewable) {
-        if (typeof window.showToast === 'function') window.showToast('该文件需更新 App 后才能打开（新版本会用系统浏览器打开文件）', 'info');
-        else if (typeof window.p0Toast === 'function') window.p0Toast('该文件需更新 App 后才能打开（新版本会用系统浏览器打开文件）', 'info');
-        return false;
+      // 新版本：系统弹窗让用户自己选 QQ 浏览器 / 系统浏览器 / WPS
+      var HhOpen = plugins().HhOpen;
+      if (HhOpen && typeof HhOpen.openWith === 'function') {
+        try {
+          var asking = HhOpen.openWith({ url: absolute });
+          if (asking && typeof asking.catch === 'function') asking.catch(tryBrowser);
+          return true;
+        } catch (e) { /* 原生不可用时回退 */ }
       }
-      window.location.href = absolute;
+      // 老版本：没有 chooser 插件，退回自定义标签页
+      tryBrowser();
       return true;
     }
     if (CFG.forceSelf) {
