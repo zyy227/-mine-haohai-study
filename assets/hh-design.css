@@ -39,7 +39,9 @@ button .hh-ico, a .hh-ico { pointer-events: none; }
   margin: 0 !important;
   z-index: 9000 !important;
   border-radius: 0 !important;
-  padding: 10px 18px calc(10px + env(safe-area-inset-top, 0px)) !important;
+  /* 安全区必须加在上方（三值语法是 上/左右/下，之前误加到下方把导航栏撑高） */
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 18px 10px !important;
+  padding: calc(10px + max(env(safe-area-inset-top, 0px), var(--hh-status-h, 0px))) 18px 10px !important;
   background: #14346a !important;
   background-image: none !important;
   border: none !important;
