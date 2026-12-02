@@ -1135,7 +1135,7 @@ const FALLBACK_MODEL = 'openrouter/free';
             return typeof pw === 'string' && pw.length >= 6 && /[A-Za-z]/.test(pw) && /\d/.test(pw);
         }
 
-        // 用户名规则与后端 /api/auth/register 保持一致
+        // 用户名规则与后端 /api/auth 保持一致
         function validUsername(name) {
             return typeof name === 'string' && /^[\u4e00-\u9fa5A-Za-z0-9_-]{2,16}$/.test(name);
         }
@@ -1178,7 +1178,7 @@ const FALLBACK_MODEL = 'openrouter/free';
                 if (authTab === 'register') {
                     // 注册走后端：用 service_role 直接创建“已确认”用户，
                     // 不依赖 Supabase 的 Confirm email 开关，也不会发验证邮件。
-                    const regRes = await withTimeout(fetch('/api/auth/register', {
+                    const regRes = await withTimeout(fetch('/api/auth', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ email: email, password: password, username: username })
