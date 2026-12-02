@@ -40,6 +40,12 @@ function clip(v, max) {
     return String(v == null ? '' : v).trim().slice(0, max);
 }
 
+// 拒绝 HTML 特殊字符：入库前过滤，配合前端转义形成双保险；返回 null 表示含非法字符
+function safeText(v, max) {
+    const s = clip(v, max);
+    return /[<>"'&]/.test(s) ? null : s;
+}
+
 function restHeaders(key, token) {
     return { 'apikey': key, 'Authorization': 'Bearer ' + (token || key) };
 }
@@ -176,13 +182,20 @@ export async function onRequest({ request, env }) {
         if (action === 'save') {
             const patch = {
                 id: uid,
-                nickname: clip(body.nickname, 20),
-                college: clip(body.college, 30),
-                major: clip(body.major, 30),
-                grade: clip(body.grade, 10),
-                bio: clip(body.bio, 120)
+                nickname: safeText(body.nickname, 20),
+                college: safeText(body.college, 30),
+                major: safeText(body.major, 30),
+                grade: safeText(body.grade, 10),
+                bio: safeText(body.bio, 120)
             };
-            if (body.avatar_url !== undefined) patch.avatar_url = clip(body.avatar_url, 1000);
+            if (patch.nickname === null || patch.college === null || patch.major === null || patch.grade === null || patch.bio === null) {
+                return json({ error: '内容包含不允许的字符（< > " \' &）' }, 400);
+            }
+            if (body.avatar_url !== undefined) {
+                const au = clip(body.avatar_url, 1000);
+                if (au && !/^(https?:\/\/|\/)/i.test(au)) return json({ error: '头像地址只支持 http(s) 或站内路径' }, 400);
+                patch.avatar_url = au;
+            }
             if (!patch.nickname) return json({ error: '昵称不能为空' }, 400);
 
             // 重要：profiles 表做了列级授权（revoke update/insert from authenticated），
@@ -210,7 +223,8 @@ export async function onRequest({ request, env }) {
                 const info = await who.json();
                 if (info && info.email) email = String(info.email).toLowerCase();
             } catch (_) {
-                if (!email) return json({ error: '身份校验失败，请重试' }, 502);
+                // 校验通道异常时不降级：未经验证的 email 一律拒绝（防伪造 JWT 刷校园认证）
+                return json({ error: '身份校验失败，请重试' }, 502);
             }
 
             const domains = String(env.CAMPUS_EMAIL_DOMAINS || '')

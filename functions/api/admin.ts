@@ -68,8 +68,8 @@ export async function onRequest({ request, env }) {
         if (!userEmail && info.email) userEmail = String(info.email).toLowerCase();
         if (!userId && info.id) userId = String(info.id);
     } catch (err) {
-        // JWT 里已拿到邮箱则照常用，不因接口网络抖动误判
-        if (!userEmail) return json({ error: '身份验证失败：' + (err?.message || String(err)) }, 502);
+        // 校验通道异常时不降级：未经验证的 token 一律拒绝（防止伪造 JWT payload 冒充管理员）
+        return json({ error: '身份验证失败：' + (err?.message || String(err)) }, 502);
     }
 
     const allowList = ADMIN_EMAIL.split(',').map(function (s) { return s.trim().toLowerCase(); }).filter(Boolean);
@@ -86,7 +86,6 @@ export async function onRequest({ request, env }) {
     if (action === 'check') {
         // 兜底：某些新版 Supabase 的 /auth/v1/user 不带 email，
         // 此时用 service_role 按用户ID去管理接口查真实邮箱
-        let emailSource = claims.email ? 'jwt' : 'token';
         if (!userEmail && userId && SERVICE_ROLE) {
             try {
                 const uRes = await fetch(SUPABASE_URL + '/auth/v1/admin/users/' + encodeURIComponent(userId), {
@@ -95,16 +94,12 @@ export async function onRequest({ request, env }) {
                 if (uRes.ok) {
                     const u = await uRes.json();
                     userEmail = (u.email || '').toLowerCase();
-                    emailSource = 'admin-api';
                 }
             } catch (_) {}
         }
+
         const isAdmin = !!userEmail && allowList.indexOf(userEmail) !== -1;
-        return json({
-            isAdmin: isAdmin,
-            email: userEmail,
-            debug: { hasToken: !!userToken, hasUserId: !!userId, hasServiceRole: !!SERVICE_ROLE, emailSource: emailSource, allowList: allowList, envKeys: Object.keys(env || {}).filter(function (k) { return /supabase|service|admin|key|role/i.test(k); }).sort() }
-        });
+        return json({ isAdmin: isAdmin, email: userEmail });
     }
 
     const isAdmin = !!userEmail && allowList.indexOf(userEmail) !== -1;
@@ -304,8 +299,8 @@ export async function onRequest({ request, env }) {
         }
 
         if (isPost) {
-            const id = reqBody.id;
-            if (!id && id !== 0) return json({ error: '缺少 id' }, 400);
+            const id = Number(reqBody.id);
+            if (!Number.isInteger(id) || id < 0) return json({ error: 'id 必须是有效的数字' }, 400);
 
             // 内容类型 → 数据表；不传 type 时兼容旧前端（默认 site_items）
             const tableMap = {

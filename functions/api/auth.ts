@@ -55,6 +55,12 @@ export async function onRequest({ request, env }) {
         return json({ error: '密码至少 6 位，且同时包含字母和数字' }, 400);
     }
 
+    // 注册需班级邀请码（与 /api/profile 校园认证共用同一个码），挡住脚本批量注册
+    const INVITE = String(env.CAMPUS_INVITE_CODE || 'HAOHAI2026').trim();
+    if (String(body && body.invite_code || '').trim().toLowerCase() !== INVITE.toLowerCase()) {
+        return json({ error: '邀请码不正确。注册需要班级邀请码，请向管理员获取。' }, 403);
+    }
+
     const SUPABASE_URL = (env.SUPABASE_URL || DEFAULT_URL).replace(/\/$/, '');
 
     let upstream;
