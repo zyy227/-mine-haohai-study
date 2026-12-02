@@ -1,5 +1,5 @@
 /**
- * Cloudflare Pages Function: /api/auth/register
+ * Cloudflare Pages Function: /api/auth
  * 作用：用 service_role 直接创建“已确认邮箱”的用户，绕过 Supabase 的 Confirm email 开关。
  *      注册后前端立刻用同一密码登录，不再发验证邮件、不需要去邮箱点链接。
  *
@@ -10,7 +10,7 @@
  *   · 这是“关闭邮箱验证”的替代方案，适合校园比赛/内部使用；
  *     公开运营时建议加邀请码/频率限制，避免被批量注册
  *
- * 接口：POST /api/auth/register  { email, password, username } → { ok, user }
+ * 接口：POST /api/auth  { email, password, username } → { ok, user }
  */
 
 const DEFAULT_URL = 'https://ihvusuaeksxynxewcmjs.supabase.co';
