@@ -496,10 +496,10 @@
     <script src="vendor/supabase.js"></script>
     <script>window.supabase||document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>');</script>
     <!-- Markdown 渲染 + XSS 消毒，思路参考 DeepSeek chat-demo 的 markdown 服务 -->
-    <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
-    <script>window.marked||document.write('<script src="https://unpkg.com/marked@12.0.2/marked.min.js"><\/script>');</script>
-    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
-    <script>window.DOMPurify||document.write('<script src="https://unpkg.com/dompurify@3.2.6/dist/purify.min.js"><\/script>');</script>
+    <script src="vendor/marked.min.js"></script>
+    <script>window.marked||document.write('<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"><\/script>');</script>
+    <script src="vendor/purify.min.js"></script>
+    <script>window.DOMPurify||document.write('<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"><\/script>');</script>
     <!-- 表面防护：拦右键与常见查看源码快捷键（前端无密钥，仅防普通用户） -->
     <script>
     document.addEventListener('contextmenu', function(e){ e.preventDefault(); });
@@ -590,6 +590,10 @@
             <div class="auth-field" id="auth-confirm-field" style="display:none;">
                 <label for="auth-confirm">确认密码</label>
                 <input type="password" id="auth-confirm" placeholder="再输入一次密码" autocomplete="new-password">
+            </div>
+            <div class="auth-field" id="auth-invite-field" style="display:none;">
+                <label for="auth-invite">班级邀请码</label>
+                <input type="text" id="auth-invite" maxlength="32" placeholder="找管理员获取">
             </div>
             <div class="auth-hint" id="auth-hint">密码需至少 6 位，且同时包含字母和数字。</div>
             <div class="auth-msg" id="auth-msg"></div>
@@ -1115,6 +1119,8 @@ const FALLBACK_MODEL = 'openrouter/free';
             if (confirmField) confirmField.style.display = (tab === 'register') ? 'block' : 'none';
             const usernameField = document.getElementById('auth-username-field');
             if (usernameField) usernameField.style.display = (tab === 'register') ? 'block' : 'none';
+            const inviteField = document.getElementById('auth-invite-field');
+            if (inviteField) inviteField.style.display = (tab === 'register') ? 'block' : 'none';
             const hint = document.getElementById('auth-hint');
             if (hint) hint.textContent = (tab === 'register')
                 ? '用户名 2-16 位；密码至少 6 位，且同时包含字母和数字；注册需二次确认密码。'
@@ -1161,11 +1167,13 @@ const FALLBACK_MODEL = 'openrouter/free';
             const password = document.getElementById('auth-password').value || '';
             const confirm = (document.getElementById('auth-confirm').value || '');
             const username = (document.getElementById('auth-username').value || '').trim();
+            const invite = (document.getElementById('auth-invite').value || '').trim();
             const submitBtn = document.getElementById('auth-submit');
 
             if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setAuthMsg('请输入正确的邮箱地址。', 'err'); return; }
             if (!validPassword(password)) { setAuthMsg('密码需至少 6 位，且同时包含字母和数字。', 'err'); return; }
             if (authTab === 'register' && !validUsername(username)) { setAuthMsg('用户名需 2-16 个字，支持中文、字母、数字、下划线和短横线。', 'err'); return; }
+            if (authTab === 'register' && !invite) { setAuthMsg('请输入班级邀请码（找管理员获取）。', 'err'); return; }
             if (authTab === 'register' && password !== confirm) { setAuthMsg('两次输入的密码不一致，请重新输入。', 'err'); return; }
 
             if (!supabaseClient || !supabaseClient.auth) {
@@ -1181,7 +1189,7 @@ const FALLBACK_MODEL = 'openrouter/free';
                     const regRes = await withTimeout(fetch('/api/auth', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ email: email, password: password, username: username })
+                        body: JSON.stringify({ email: email, password: password, username: username, invite_code: invite })
                     }), 20000, '注册');
                     let regData = null;
                     try { regData = await regRes.json(); } catch (_) { regData = null; }

@@ -4,26 +4,13 @@
    - 静态资源：缓存优先，后台更新
    - API / 管理后台 / APK 下载：不缓存，直接走网络
 */
-const CACHE = 'haohai-shell-v13';
+const CACHE = 'haohai-shell-v15';
 
+// 只预缓存不带 ?v= 的稳定资源；assets 模块靠运行时缓存兜底，
+// 预缓存带资源反而与页面引用的带版本号 URL 对不上、白白浪费
 const CORE = [
     '/',
     '/index.html',
-    '/assets/p0.css',
-    '/assets/p0.js',
-    '/assets/hh-plus.css',
-    '/assets/hh-plus.js',
-    '/assets/hh-mobile.css',
-    '/assets/hh-mobile.js',
-    '/assets/hh-polish.css',
-    '/assets/hh-polish.js',
-    '/assets/hh-home-layout.css',
-    '/assets/hh-design.css',
-    '/assets/hh-icons.js',
-    '/assets/hh-mobile-fix.js',
-    '/assets/hh-open.js',
-    '/assets/mascot-cloud-body.png',
-    '/assets/stellar.css',
     '/favicon.svg',
     '/icon-192.png',
     '/icon-512.png',
