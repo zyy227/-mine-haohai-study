@@ -13,7 +13,7 @@
 
   var DEFAULT = {
     forceSelf: false,          // 强制本页打开（浏览器也不新开标签）
-    useSystemBrowser: false    // APP 内是否优先用系统浏览器（需装 @capacitor/browser 才生效）
+    useSystemBrowser: true     // APP 内优先用系统浏览器；避免 WebView 打开 PDF/DOC 卡死
   };
   var CFG = DEFAULT;
   try {
@@ -66,35 +66,53 @@
     }
 
     var app = inApp();
+    var absolute = url;
+    try { absolute = new URL(url, location.origin).href; } catch (e) {}
 
-    // APP 内：优先系统浏览器（若可用），否则本页打开——WebView 对 target=_blank 支持很差
+    function fallback() {
+      var previewable = /\.(png|jpe?g|gif|webp|bmp|svg|txt|html?)(\?|#|$)/i.test(url);
+      if (previewable) {
+        window.location.href = absolute;
+      } else if (typeof window.showToast === 'function') {
+        window.showToast('当前版本无法直接预览该文件，请更新 App 后重试', 'info');
+      } else if (typeof window.p0Toast === 'function') {
+        window.p0Toast('当前版本无法直接预览该文件，请更新 App 后重试', 'info');
+      }
+    }
+
+    // APP 内：优先系统浏览器；Browser 插件不可用时不会把 WebView 卡死
     if (app && CFG.useSystemBrowser && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Browser) {
       try {
-        window.Capacitor.Plugins.Browser.open({ url: url });
+        if (typeof window.showToast === 'function') {
+          window.showToast('正在用系统浏览器打开文件…', 'info');
+        }
+        var opening = window.Capacitor.Plugins.Browser.open({ url: absolute });
+        if (opening && typeof opening.catch === 'function') {
+          opening.catch(function () { fallback(); });
+        }
         return true;
-      } catch (e) { /* 插件不可用则回退本页 */ }
+      } catch (e) { /* 插件异常则回退 */ }
     }
 
     if (app) {
-      // WebView 无法处理下载类文件（.doc/.pdf 等）：直接导航会白屏卡死。
-      // 旧版 App 没有系统浏览器插件时，只对可预览类型本页打开，其余给升级提示。
+      // 没有 Browser 插件时，只有图片/文本允许本页打开；PDF/DOC 明确提示，不跳转
       var previewable = /\.(png|jpe?g|gif|webp|bmp|svg|txt|html?)(\?|#|$)/i.test(url);
       if (!previewable) {
         if (typeof window.showToast === 'function') window.showToast('该文件需更新 App 后才能打开（新版本会用系统浏览器打开文件）', 'info');
         else if (typeof window.p0Toast === 'function') window.p0Toast('该文件需更新 App 后才能打开（新版本会用系统浏览器打开文件）', 'info');
         return false;
       }
-      window.location.href = url;
+      window.location.href = absolute;
       return true;
     }
     if (CFG.forceSelf) {
-      window.location.href = url;
+      window.location.href = absolute;
       return true;
     }
 
     // 浏览器：只开一个标签。noopener 防止空白页/反向脚本；features 固定
-    var w = window.open(url, '_blank', 'noopener,noreferrer');
-    if (!w) { window.location.href = url; } // 被拦截则本页打开
+    var w = window.open(absolute, '_blank', 'noopener,noreferrer');
+    if (!w) { window.location.href = absolute; } // 被拦截则本页打开
     return true;
   }
 
