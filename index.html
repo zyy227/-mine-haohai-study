@@ -178,6 +178,18 @@
         .data-item:last-child { border-right: none; }
         .data-item h3 { margin: 0; color: #004085; font-size: 24px; }
         .data-item p { margin: 5px 0 0 0; font-size: 13px; color: #444; font-weight: bold;}
+        .data-item:nth-child(1) h3 { color: #2f6fed; }
+        .data-item:nth-child(2) h3 { color: #c77700; }
+        .data-item:nth-child(3) h3 { color: #2e8b57; }
+        .data-item h3.stat-empty { font-size: 14px; color: #8a96a3; font-weight: normal; }
+        .site-intro { font-size: 13px; color: rgba(255,255,255,0.88); margin: 0 0 14px; line-height: 1.7; }
+        .item-meta { flex-basis: 100%; margin-top: 4px; font-size: 12px; color: #6b7a8c; }
+        .site-foot { text-align: center; font-size: 12px; color: rgba(255,255,255,0.55); line-height: 1.9; padding: 22px 0 30px; }
+        .p0-tab:hover { background: #eef3fb; }
+        .add-btn:hover { background: #1e7e34; }
+        .submit-btn:hover { background: #0d6efd; }
+        .sync-bar .sync-refresh:hover { background: #1d5bd4; }
+        .auth-note { font-size: 12px; color: #8a96a3; margin-top: 4px; line-height: 1.5; }
 
         /* ========== 云端同步状态栏 ========== */
         .sync-bar { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; background: rgba(255,255,255,0.7); border: 1px solid rgba(255,255,255,0.5); border-radius: 10px; padding: 8px 12px; margin-bottom: 12px; font-size: 13px; color: #444; }
@@ -406,6 +418,9 @@
             .auth-btn.primary { background: #ffd76a !important; color: #7a4b00 !important; }
             .auth-user { color: #5a6b80 !important; }
             body.hh-auth-polish .auth-user .auth-avatar { box-shadow: 0 0 0 2px #dfe5ec !important; }
+            /* 白底主题下介绍与页脚用深灰，页脚给底部 Tab 留位 */
+            .site-intro { color: #5a6b80; }
+            .site-foot { color: #8a96a3; padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
         }
 
         @media (max-width: 768px) {
@@ -590,6 +605,7 @@
             <div class="auth-field" id="auth-username-field" style="display:none;">
                 <label for="auth-username">用户名</label>
                 <input type="text" id="auth-username" maxlength="16" placeholder="2-16位，中文/字母/数字" autocomplete="username">
+                <div class="auth-note">发布内容时会显示这个名字，请不要使用邮箱、手机号或真实姓名。</div>
             </div>
             <div class="auth-field">
                 <label for="auth-password">密码</label>
@@ -711,6 +727,7 @@
                 <button class="p0-tab" data-mod="mine" onclick="p0Show('mine')">👤 我的</button>
                 <button class="p0-tab" data-mod="stats" onclick="p0Show('stats')">📊 数据</button>
             </div>
+            <p class="site-intro">浩海 Study 是同学们自己维护的学习资料站：课件、笔记、比赛信息、校园照片都放在这里。</p>
             <div class="dashboard">
                 <div class="data-item"><h3 id="stat-doc">0</h3><p>共享资料</p></div>
                 <div class="data-item"><h3 id="stat-comp">0</h3><p>竞赛活动</p></div>
@@ -769,6 +786,12 @@
             <section class="p0-view" id="p0-lostfound"></section>
             <section class="p0-view" id="p0-mine"></section>
             <section class="p0-view" id="p0-stats"></section>
+
+            <footer class="site-foot">
+                <div>浩海 Study · 学生自建学习资料站</div>
+                <div>开发：浩海study开发团队 · 内容审核：站点管理员 · 开发时间：2026.12</div>
+                <div>本站内容最终解释权归浩海study开发团队所有</div>
+            </footer>
         </div>
     </div>
 
@@ -1279,7 +1302,7 @@ const FALLBACK_MODEL = 'openrouter/free';
             if (currentUser) {
                 const short = (typeof displayUserName === 'function')
                     ? displayUserName(currentUser)
-                    : (currentUser.nickname || (currentUser.email ? currentUser.email.split('@')[0] : '已登录'));
+                    : (currentUser.nickname || '同学');
                 const adminBtn = isAdmin()
                     ? '<a class="auth-btn admin-entry" href="admin.html">⚙️ 管理后台</a>'
                     : '';
@@ -1368,10 +1391,13 @@ const FALLBACK_MODEL = 'openrouter/free';
         } catch (_) {}
 
         // ---------- 1. 页面切换与搜索逻辑 ----------
-        // 从主界面按返回（系统返回键/浏览器后退）→ 回到搜索页
+        // 切换动画的定时器：下次操作前先取消，避免"刚点返回又被延迟切回主界面"
+        let navTimer = null;
+
+        // 后退回到非 #main 记录（初始页/开始页）→ 显示开始页。
+        // 不依赖 main-screen 的 display 判断，切换动画进行中也能正确回退
         window.onpopstate = function () {
-            var mainScreen = document.getElementById("main-screen");
-            if (mainScreen && mainScreen.style.display === "block") {
+            if (!history.state || history.state.page !== 'main') {
                 goBackToStart();
             }
         };
@@ -1394,7 +1420,8 @@ const FALLBACK_MODEL = 'openrouter/free';
                 cards.forEach(c => { c.style.display = (c.id === targetCardId) ? 'block' : 'none'; });
             }
             startScreen.style.opacity = "0";
-            setTimeout(() => {
+            clearTimeout(navTimer);
+            navTimer = setTimeout(() => {
                 startScreen.style.display = "none"; mainScreen.style.display = "block";
                 // 进入主界面时回到顶部，否则会沿用首页的滚动位置，把云端同步条顶出屏幕
                 try { window.scrollTo(0, 0); } catch (_) {}
@@ -1402,8 +1429,14 @@ const FALLBACK_MODEL = 'openrouter/free';
             }, 800); 
         }
 
-        // 返回首页：有 #main 历史记录就后退，没有就直接显示开始页
+        // 返回：在功能模块里先回到首页（资料·比赛·美景），首页再返回才回开始页
         function returnToStart() {
+            var activeTab = document.querySelector('.p0-tab.active');
+            var mod = activeTab ? activeTab.getAttribute('data-mod') : '';
+            if (mod && mod !== 'all' && typeof p0Show === 'function') {
+                p0Show('all');
+                return;
+            }
             if (history.state && history.state.page === 'main' && history.length > 1) {
                 history.back();
             } else {
@@ -1492,7 +1525,8 @@ const FALLBACK_MODEL = 'openrouter/free';
             let startScreen = document.getElementById("start-screen"), mainScreen = document.getElementById("main-screen");
             try { history.replaceState({ page: 'start' }, '', location.pathname + location.search); } catch (_) {}
             mainScreen.style.opacity = "0";
-            setTimeout(() => { 
+            clearTimeout(navTimer);
+            navTimer = setTimeout(() => {
                 mainScreen.style.display = "none"; startScreen.style.display = "flex"; 
                 setTimeout(() => { startScreen.style.opacity = "1"; }, 50); 
                 document.getElementById("global-search").value = ""; 
@@ -1976,12 +2010,18 @@ const FALLBACK_MODEL = 'openrouter/free';
             const id = Number(row.id);
             const owner_id = row.owner_id || '';
             const owner_email = row.owner_email || '';
+            const owner_nickname = row.owner_nickname || '';
+            const created_at = row.created_at || '';
             const status = row.status || 'approved';
             const view_count = Number(row.view_count) || 0;
-            if (row.kind === 'doc') return { id, name: row.name || '', type: row.type || '老师上传', link: row.link || '', course_id: row.course_id || null, owner_id, owner_email, status, view_count };
-            if (row.kind === 'comp') return { id, title: row.name || '', link: row.link || '', owner_id, owner_email, status, view_count };
-            return { id, desc: row.desc_text || '', link: row.link || '', owner_id, owner_email, status, view_count };
+            if (row.kind === 'doc') return { id, name: row.name || '', type: row.type || '老师上传', link: row.link || '', course_id: row.course_id || null, desc: row.desc_text || '', created_at, owner_id, owner_email, owner_nickname, status, view_count };
+            if (row.kind === 'comp') return { id, title: row.name || '', link: row.link || '', created_at, owner_id, owner_email, owner_nickname, status, view_count };
+            return { id, desc: row.desc_text || '', link: row.link || '', created_at, owner_id, owner_email, owner_nickname, status, view_count };
         }
+
+        // 列表用的日期与署名：署名绝不回退到邮箱，取不到昵称就显示"匿名同学"
+        function fmtDate(v) { return v ? String(v).slice(0, 10) : ''; }
+        function ownerLabel(item) { return 'by ' + (item.owner_nickname || '匿名同学'); }
 
         // 页面里的数据结构 → 云端一行（带上归属信息；平台内容 owner 留空）
         function itemToRow(kind, item) {
@@ -2057,7 +2097,7 @@ const FALLBACK_MODEL = 'openrouter/free';
             } catch (e) {
                 // 回退：直连 Supabase（电脑上通常可用；本地 file:// 打开也走这里）
                 const { data, error } = await withTimeout(
-                    supabaseClient.from(TABLE_NAME).select('*').order('id', { ascending: false }).limit(ITEM_FETCH_LIMIT),
+                    supabaseClient.from(TABLE_NAME).select('id,kind,name,type,desc_text,link,created_at,owner_id,owner_nickname,status,view_count,course_id').order('id', { ascending: false }).limit(ITEM_FETCH_LIMIT),
                     12000
                 );
                 if (error) throw error;
@@ -2104,7 +2144,7 @@ const FALLBACK_MODEL = 'openrouter/free';
                 saveLocalBackup();
                 renderAll();
                 const total = docs.length + competitions.length + sceneries.length;
-                setSyncStatus('ok', `☁️ 云端已同步 · 共 ${total} 条内容` + (truncated ? `（仅显示最近 ${ITEM_FETCH_LIMIT} 条）` : ''));
+                setSyncStatus('ok', `☁️ 云端已同步，当前共有 ${total} 条公开内容。` + (truncated ? `（仅显示最近 ${ITEM_FETCH_LIMIT} 条）` : ''));
             } catch (e) {
                 console.warn('云端读取失败，暂时使用本地缓存：', e.message);
                 cloudReady = false;
@@ -2115,9 +2155,12 @@ const FALLBACK_MODEL = 'openrouter/free';
             }
         }
 
-        // 手动刷新按钮
+        // 手动刷新按钮：同步期间给按钮明确状态
         async function refreshCloud() {
-            await loadFromCloud();
+            const btn = document.getElementById('sync-refresh-btn');
+            if (btn) { btn.disabled = true; btn.textContent = '同步中…'; }
+            try { await loadFromCloud(); }
+            finally { if (btn) { btn.disabled = false; btn.textContent = '🔄 刷新'; } }
         }
 
         // 新增一条到云端：优先走中转接口，失败回退直连；再失败也保留本地，不让用户白填
@@ -2186,9 +2229,20 @@ const FALLBACK_MODEL = 'openrouter/free';
         }
 
         function updateDashboard() {
-            document.getElementById("stat-doc").innerText = docs.length;
-            document.getElementById('stat-comp').innerText = competitions.length;
-            document.getElementById('stat-scenery').innerText = sceneries.length;
+            setStat('stat-doc', docs.length, '暂无资料，欢迎上传');
+            setStat('stat-comp', competitions.length, '暂无活动，欢迎发布');
+            setStat('stat-scenery', sceneries.length, '暂无投稿，欢迎上传');
+        }
+
+        // 统计为 0 时不再孤零零显示数字，换成一句友好提示
+        function setStat(id, n, emptyTip) {
+            const h = document.getElementById(id);
+            if (!h) return;
+            const p = h.nextElementSibling;
+            if (!h.dataset.label && p) h.dataset.label = p.innerText;
+            h.classList.toggle('stat-empty', n === 0);
+            h.innerText = n === 0 ? '暂无投稿' : n;
+            if (p) p.innerText = n === 0 ? emptyTip : h.dataset.label;
         }
 
         // ==========================================================
@@ -2546,12 +2600,13 @@ const FALLBACK_MODEL = 'openrouter/free';
                 const id = Number(item.id) || 0;
                 const tagStyle = item.type === "老师上传" ? "background:#d1ecf1; color:#0c5460;" : "background:#e2e3e5; color:#383d41;";
                 let div = document.createElement("div"); div.className = "item";
-                const ownerText = item.owner_email ? '<span class="owner-tag">by ' + escapeHtml(item.owner_email.split('@')[0]) + '</span>' : '';
+                const ownerText = '<span class="owner-tag">' + escapeHtml(ownerLabel(item)) + '</span>';
                 const manageBtns = canEdit(item)
                     ? '<button class="edit-btn" onclick="editDoc(' + id + ')">编辑</button><button class="del-btn" onclick="deleteDoc(' + id + ')">删除</button>'
                     : (currentUser ? '<span class="owner-tag">他人/平台发布</span>' : '');
+                const meta = [fmtDate(item.created_at), item.desc ? escapeHtml(item.desc.slice(0, 40)) + (item.desc.length > 40 ? '…' : '') : ''].filter(Boolean).join(' · ');
                 // 所有来自云端/用户输入的数据一律转义，杜绝存储型 XSS
-                div.innerHTML = `<a href="javascript:void(0)" onclick="openDocDetail(${id})">${escapeHtml(item.name)}</a><div>${ownerText}${takedownTag(item)}<span class="tag" style="${tagStyle}">${escapeHtml(item.type)}</span>${manageBtns}</div>`;
+                div.innerHTML = `<a href="javascript:void(0)" onclick="openDocDetail(${id})">${escapeHtml(item.name)}</a><div>${ownerText}${takedownTag(item)}<span class="tag" style="${tagStyle}">${escapeHtml(item.type)}</span>${manageBtns}</div>` + (meta ? `<div class="item-meta">${meta}</div>` : '');
                 docContainer.appendChild(div);
             });
 
@@ -2560,13 +2615,13 @@ const FALLBACK_MODEL = 'openrouter/free';
             competitions.filter(c => c.status !== 'takedown' || canEdit(c)).forEach(item => {
                 const id = Number(item.id) || 0;
                 let div = document.createElement("div"); div.className = "item";
-                const ownerText = item.owner_email ? '<span class="owner-tag">by ' + escapeHtml(item.owner_email.split('@')[0]) + '</span>' : '';
+                const ownerText = '<span class="owner-tag">' + escapeHtml(ownerLabel(item)) + '</span>';
                 const tagText = item.owner_id ? '用户发布' : '官方发布';
                 const tagColor = item.owner_id ? "background:#e2e3e5; color:#383d41;" : "background:#d4edda; color:#155724;";
                 const manageBtns = canEdit(item)
                     ? '<button class="edit-btn" onclick="editComp(' + id + ')">编辑</button><button class="del-btn" onclick="deleteComp(' + id + ')">删除</button>'
                     : (currentUser ? '<span class="owner-tag">他人/平台发布</span>' : '');
-                div.innerHTML = `<a href="${escapeHtml(safeUrl(item.link))}" data-open-file="${escapeHtml(item.link)}" data-file-id="${id}">${escapeHtml(item.title)}</a><div>${ownerText}${takedownTag(item)}<span class="tag" style="${tagColor}">${tagText}</span>${manageBtns}</div>`;
+                div.innerHTML = `<a href="${escapeHtml(safeUrl(item.link))}" data-open-file="${escapeHtml(item.link)}" data-file-id="${id}">${escapeHtml(item.title)}</a><div>${ownerText}${takedownTag(item)}<span class="tag" style="${tagColor}">${tagText}</span>${manageBtns}</div>` + (fmtDate(item.created_at) ? `<div class="item-meta">${fmtDate(item.created_at)}</div>` : '');
                 compContainer.appendChild(div);
             });
 
@@ -2879,7 +2934,7 @@ const FALLBACK_MODEL = 'openrouter/free';
 <script src="assets/hh-open.js?v=20261203d"></script>
 <script src="assets/p0.js?v=20261123b"></script>
 <script src="assets/hh-plus.js?v=20261123b"></script>
-<script src="assets/hh-mobile.js?v=20261123b"></script>
+<script src="assets/hh-mobile.js?v=20261203f"></script>
 <script src="assets/hh-polish.js?v=20261201a"></script>
 <script src="assets/hh-icons.js?v=20261128a"></script>
 <script src="assets/hh-mobile-fix.js?v=20261203e"></script>
