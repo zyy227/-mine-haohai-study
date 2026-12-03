@@ -21,7 +21,7 @@ import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
-import android.os.Environment;
+
 
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -87,7 +87,8 @@ public class HhOpenPlugin extends Plugin {
             req.setTitle(name);
             req.setDescription("浩海 study 资料");
             req.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
-            req.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "浩海study/" + name);
+            // 不指定 setDestinationInExternalPublicDir：Android 10+ 写公共目录要存储权限，
+            // 拿不到时 DownloadManager 静默失败（表现为点了没反应）。交给系统默认下载位置。
             long downloadId = dm.enqueue(req);
 
             JSObject ok = new JSObject();
