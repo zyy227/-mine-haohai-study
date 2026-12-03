@@ -2913,18 +2913,6 @@ const FALLBACK_MODEL = 'openrouter/free';
     };
 </script>
 <script>
-    // 刷新 #main 时直接回到主界面，避免先闪一下起始页/星空再切回来
-    (function () {
-        if (location.hash !== '#main') return;
-        var start = document.getElementById('start-screen');
-        var main = document.getElementById('main-screen');
-        if (!start || !main) return;
-        start.style.display = 'none'; start.style.opacity = '0';
-        main.style.display = 'block'; main.style.opacity = '1';
-        try { history.replaceState({ page: 'main', view: 'all' }, '', '#main'); } catch (_) {}
-    })();
-</script>
-<script>
     // 桌面端才加载 Three.js 星空，手机端完全不下载这份 544KB 的包
     (function () {
         var loaded = false;
@@ -2938,7 +2926,7 @@ const FALLBACK_MODEL = 'openrouter/free';
             if (loaded) return;
             loaded = true;
             var script = document.createElement('script');
-            script.src = 'assets/stellar.js?v=20261124d';
+            script.src = 'assets/stellar.js?v=20261124c';
             script.defer = true;
             script.onerror = function () {
                 document.documentElement.classList.remove('stellar-desktop');
