@@ -20,6 +20,7 @@ windowSplashScreenBackground + windowSplashScreenAnimatedIcon，于是显示
 import base64
 import os
 import re
+import shutil
 import struct
 import zlib
 
@@ -31,29 +32,71 @@ TRANSPARENT_PNG = base64.b64decode(
     "YGD4DwABAgEAHfP7WQAAAABJRU5ErkJggg=="
 )
 
+# 所有安卓版本统一成"深蓝底 + 居中浩海 logo"：
+# Android ≤11 的 windowBackground 指向 layer-list（纯色底 + 居中 logo）；
+# Android 12+ 的系统 splash icon 也指向同一个 logo，观感一致
 LAUNCH_STYLE = """    <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
-        <item name="android:background">%s</item>
-        <item name="android:windowBackground">%s</item>
+        <item name="android:background">@drawable/splash_background</item>
+        <item name="android:windowBackground">@drawable/splash_background</item>
         <item name="windowSplashScreenBackground">%s</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_transparent</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_logo</item>
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
-    </style>""" % (BG, BG, BG)
+    </style>""" % BG
 
 V31_STYLE = """<resources>
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:windowSplashScreenBackground">%s</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_transparent</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_logo</item>
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
     </style>
 </resources>
 """ % BG
 
 
-def write_transparent_icon():
-    path = os.path.join(RES, "drawable")
-    os.makedirs(path, exist_ok=True)
-    with open(os.path.join(path, "splash_transparent.png"), "wb") as f:
-        f.write(TRANSPARENT_PNG)
+LOGO_BG_XML = '''<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/hh_splash_bg"/>
+    <item
+        android:drawable="@drawable/splash_logo"
+        android:gravity="center"
+        android:width="160dp"
+        android:height="160dp"/>
+</layer-list>
+'''
+
+
+def write_splash_assets():
+    drawable = os.path.join(RES, "drawable")
+    os.makedirs(drawable, exist_ok=True)
+    # logo：优先用 capacitor-assets 的源图（浩海 logo），没有就退回透明
+    logo_dst = os.path.join(drawable, "splash_logo.png")
+    src = os.path.join("assets", "icon.png")
+    if os.path.exists(src):
+        shutil.copyfile(src, logo_dst)
+    else:
+        with open(logo_dst, "wb") as f:
+            f.write(TRANSPARENT_PNG)
+    with open(os.path.join(drawable, "splash_background.xml"), "w", encoding="utf-8") as f:
+        f.write(LOGO_BG_XML)
+
+
+def patch_colors():
+    values = os.path.join(RES, "values")
+    os.makedirs(values, exist_ok=True)
+    path = os.path.join(values, "colors.xml")
+    existing = ""
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            existing = f.read()
+    if "hh_splash_bg" in existing:
+        return
+    line = '    <color name="hh_splash_bg">%s</color>\n' % BG
+    if "</resources>" in existing:
+        existing = existing.replace("</resources>", line + "</resources>")
+    else:
+        existing = "<resources>\n" + line + "</resources>\n"
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(existing)
 
 
 def patch_styles():
@@ -106,7 +149,7 @@ def patch_splash_images():
     for root, _dirs, files in os.walk("android"):
         for fn in files:
             low = fn.lower()
-            if low.startswith("splash") and low.endswith(".png") and low != "splash_transparent.png":
+            if low.startswith("splash") and low.endswith(".png") and low not in ("splash_transparent.png", "splash_logo.png"):
                 try:
                     solid_png(os.path.join(root, fn), BG_RGB)
                 except Exception as e:
@@ -117,7 +160,8 @@ if __name__ == "__main__":
     if not os.path.isdir(RES):
         print("skip: Android res not found (expected after npx cap add android)")
     else:
-        write_transparent_icon()
+        write_splash_assets()
+        patch_colors()
         patch_styles()
         patch_splash_images()
-        print("splash fixed: transparent icon + #0a2247 background")
+        print("splash fixed: centered logo + #0a2247 background on all Android versions")
