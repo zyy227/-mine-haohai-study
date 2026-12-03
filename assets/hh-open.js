@@ -1,6 +1,7 @@
 /* 浩海 study · 统一文件打开入口
-   APP 内打开顺序：原生 chooser（让用户选 QQ 浏览器/WPS）→ Browser 插件 → 本页/提示。
-   失败逐级回退，不把 WebView 卡在下载页。
+   预览：APP 内原生 chooser（优先列出已安装的 WPS，也有 QQ 浏览器/系统浏览器）→ Browser 插件 → 本页/提示。
+   下载：APP 内 DownloadManager → 浏览器 blob 下载 → 链接回退。
+   转 PDF 是 WPS / QQ 浏览器自带功能，网页这边只负责把文件交给它们。
    配置：window.HH_OPEN 可覆盖 forceSelf / useSystemBrowser。
 */
 (function () {
@@ -16,6 +17,25 @@
     Object.keys(u).forEach(function (k) { CFG[k] = u[k]; });
   } catch (e) {}
   window.HH_OPEN = CFG;
+
+  function showMsg(text, type) {
+    if (typeof window.showToast === 'function') window.showToast(text, type || 'info');
+    else if (typeof window.p0Toast === 'function') window.p0Toast(text, type || 'info');
+  }
+
+  function cleanName(name, url) {
+    var raw = String(name || '').trim();
+    if (!raw) {
+      try { raw = decodeURIComponent(new URL(url, location.origin).pathname.split('/').pop() || ''); } catch (e) { raw = ''; }
+    }
+    raw = raw.replace(/[\\/:*?"<>|]/g, '_').replace(/\s+/g, ' ').trim();
+    try {
+      var path = new URL(url, location.origin).pathname;
+      var ext = path.match(/\.[a-z0-9]{2,5}$/i);
+      if (ext && !new RegExp(ext[0].replace('.', '\\.') + '$', 'i').test(raw)) raw += ext[0];
+    } catch (e) {}
+    return raw.slice(0, 80) || '浩海资料';
+  }
 
   function inApp() {
     try {
@@ -50,8 +70,7 @@
 
     var url = normalize(rawUrl);
     if (!url || url === '#') {
-      if (typeof window.showToast === 'function') window.showToast('这个文件没有可用的下载链接', 'err');
-      else if (typeof window.p0Toast === 'function') window.p0Toast('这个文件没有可用的下载链接', 'err');
+      showMsg('这个文件没有可用的链接', 'err');
       return false;
     }
 
@@ -65,14 +84,12 @@
     try { absolute = new URL(url, location.origin).href; } catch (e) {}
 
     function fallback() {
-      var previewable = /\.(png|jpe?g|gif|webp|bmp|svg|txt|html?)(\?|#|$)/i.test(url);
+      var previewable = /\.(png|jpe?g|gif|webp|bmp|svg|txt|html?|pdf)(\?|#|$)/i.test(url);
       if (previewable) {
         window.location.href = absolute;
       } else {
         // doc/ppt 之类浏览器本身也预览不了，说清楚怎么办，别让用户干等
-        var msg = '浏览后没反应？请在系统弹窗里选 QQ 浏览器或 WPS 打开';
-        if (typeof window.showToast === 'function') window.showToast(msg, 'info');
-        else if (typeof window.p0Toast === 'function') window.p0Toast(msg, 'info');
+        showMsg('没反应？请在系统弹窗里选 WPS 或 QQ 浏览器；WPS 里可以转 PDF');
       }
     }
 
@@ -117,7 +134,71 @@
     return true;
   }
 
+  /**
+   * 下载文件：APP 内交给原生 DownloadManager，浏览器里尽量直接存成本地文件
+   * @param {string} rawUrl 原始链接
+   * @param {Event} ev 点击事件
+   * @param {number} itemId 埋点 id（详情页已统计时传 0）
+   * @param {string} name 资料名，用来当下载文件名
+   */
+  function downloadFile(rawUrl, ev, itemId, name) {
+    if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
+    if (ev && typeof ev.stopPropagation === 'function') { try { ev.stopPropagation(); } catch (e) {} }
+
+    var url = normalize(rawUrl);
+    if (!url || url === '#') {
+      showMsg('这个文件没有可用的下载链接', 'err');
+      return false;
+    }
+    if (itemId && typeof window.trackMetric === 'function') {
+      try { window.trackMetric('download', itemId); } catch (e) {}
+    }
+
+    var absolute = url;
+    try { absolute = new URL(url, location.origin).href; } catch (e) {}
+    var fileName = cleanName(name, absolute);
+
+    function browserDownload() {
+      showMsg('正在下载：' + fileName);
+      if (typeof fetch === 'function') {
+        fetch(absolute).then(function (res) {
+          if (!res.ok) throw new Error('http ' + res.status);
+          return res.blob();
+        }).then(function (blob) {
+          var objectUrl = URL.createObjectURL(blob);
+          var link = document.createElement('a');
+          link.href = objectUrl; link.download = fileName;
+          document.body.appendChild(link); link.click(); document.body.removeChild(link);
+          setTimeout(function () { URL.revokeObjectURL(objectUrl); }, 60000);
+        }).catch(function () {
+          var link = document.createElement('a');
+          link.href = absolute; link.download = fileName; link.target = '_blank'; link.rel = 'noopener';
+          document.body.appendChild(link); link.click(); document.body.removeChild(link);
+          showMsg('自动下载没成功？请在打开的应用里选“保存到手机”', 'info');
+        });
+        return;
+      }
+      var a = document.createElement('a');
+      a.href = absolute; a.download = fileName; a.target = '_blank'; a.rel = 'noopener';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    }
+
+    if (inApp()) {
+      var HhOpen = plugins().HhOpen;
+      if (HhOpen && typeof HhOpen.download === 'function') {
+        try {
+          var saving = HhOpen.download({ url: absolute, name: fileName });
+          if (saving && typeof saving.catch === 'function') saving.catch(browserDownload);
+          return true;
+        } catch (e) { /* 原生不可用时回退 */ }
+      }
+    }
+    browserDownload();
+    return true;
+  }
+
   window.hhOpenFile = openFile;
+  window.hhDownloadFile = downloadFile;
 
   // 事件委托：把页面里所有带 data-open-file 的元素接管过来（含动态生成的卡片）
   // 这样即使 p0.js 里的链接还没改完，加上这个属性即可，实现最小改动
