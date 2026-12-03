@@ -50,7 +50,7 @@ jobs:
       - name: Fix native splash
         run: python3 fix-splash.py
 
-      - name: Add browser chooser plugin
+      - name: Add preview/download plugin
         run: python3 add-open-plugin.py
 
       - name: Build debug APK
