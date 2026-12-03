@@ -1393,6 +1393,8 @@ const FALLBACK_MODEL = 'openrouter/free';
             startScreen.style.opacity = "0";
             setTimeout(() => {
                 startScreen.style.display = "none"; mainScreen.style.display = "block";
+                // 进入主界面时回到顶部，否则会沿用首页的滚动位置，把云端同步条顶出屏幕
+                try { window.scrollTo(0, 0); } catch (_) {}
                 setTimeout(() => { mainScreen.style.opacity = "1"; }, 50);
             }, 800); 
         }
