@@ -105,7 +105,7 @@ export async function onRequest({ request, env }) {
             const profiles = await getRows(SUPABASE_URL, SUPABASE_KEY, token, '/profiles?id=eq.' + uid + '&select=*');
             let profile = profiles[0] || null;
             if (!profile) {
-                profile = { id: uid, nickname: (claims.email || '').split('@')[0], verified: false };
+                profile = { id: uid, nickname: '同学', verified: false };
             }
             profile.email = claims.email || '';
 
@@ -253,7 +253,7 @@ export async function onRequest({ request, env }) {
                 await writeRows(
                     SUPABASE_URL, SERVICE_ROLE, SERVICE_ROLE,
                     '/profiles?on_conflict=id', 'POST',
-                    { id: uid, nickname: (email.split('@')[0] || '同学'), verified: true, verify_method: method2 },
+                    { id: uid, nickname: '同学', verified: true, verify_method: method2 },
                     'resolution=merge-duplicates,return=minimal'
                 );
             }

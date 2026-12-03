@@ -44,13 +44,15 @@ export async function onRequest({ request, env }) {
             const pageUrl = new URL(request.url);
             const rawLimit = Number(pageUrl.searchParams.get('limit'));
             const limit = Math.min(Math.max(Number.isFinite(rawLimit) && rawLimit > 0 ? Math.floor(rawLimit) : 1000, 1), 1000);
-            const upstream = await fetch(restUrl + '?select=*&order=id.desc&limit=' + limit, {
+            // 显式列名：owner_email 不再对外返回（隐私）；署名用 owner_nickname
+            const columns = 'id,kind,name,type,desc_text,link,created_at,owner_id,owner_nickname,status,view_count,course_id';
+            const upstream = await fetch(restUrl + '?select=' + columns + '&order=id.desc&limit=' + limit, {
                 headers: baseHeaders,
                 cf: { cacheTtl: 0 }
             });
             const data = await upstream.json();
             if (!upstream.ok) return Response.json(data, { status: upstream.status });
-            const items = Array.isArray(data) ? data : [];
+            const items = Array.isArray(data) ? data.map(function (r) { if (r) delete r.owner_email; return r; }) : [];
             return Response.json({ items: items, limit: limit, truncated: items.length >= limit });
         }
 
@@ -67,6 +69,29 @@ export async function onRequest({ request, env }) {
                 if (!userToken) {
                     return Response.json({ error: '请先登录后再发布' }, { status: 401 });
                 }
+                // 署名以服务端校验出的用户昵称为准：忽略前端传来的邮箱/昵称，防伪造也防邮箱泄露
+                let uid = '';
+                try {
+                    const who = await fetch(SUPABASE_URL + '/auth/v1/user', { headers: baseHeaders });
+                    if (who.ok) { const info = await who.json(); uid = info.id || ''; }
+                } catch (_) {}
+                let nickname = '';
+                if (uid) {
+                    try {
+                        const pRes = await fetch(SUPABASE_URL + '/rest/v1/profiles?id=eq.' + encodeURIComponent(uid) + '&select=nickname', {
+                            headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
+                        });
+                        if (pRes.ok) {
+                            const arr = await pRes.json();
+                            if (Array.isArray(arr) && arr[0]) nickname = arr[0].nickname || '';
+                        }
+                    } catch (_) {}
+                }
+                rows.forEach(function (r) {
+                    delete r.owner_email;
+                    if (uid) r.owner_id = uid;
+                    r.owner_nickname = nickname || '匿名同学';
+                });
                 const upstream = await fetch(restUrl, {
                     method: 'POST',
                     headers: { ...baseHeaders, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
@@ -84,6 +109,7 @@ export async function onRequest({ request, env }) {
             const id = url.searchParams.get('id');
             if (!id) return Response.json({ error: '缺少 id' }, { status: 400 });
             if (!userToken) return Response.json({ error: '请先登录后再编辑' }, { status: 401 });
+            if (body && typeof body === 'object' && !Array.isArray(body)) delete body.owner_email;
             const upstream = await fetch(restUrl + '?id=eq.' + encodeURIComponent(id), {
                 method: 'PATCH',
                 headers: { ...baseHeaders, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },

@@ -139,7 +139,7 @@ export async function onRequest({ request, env }) {
             if (action === 'items') {
                 // 全部内容（含已下架）：资料/比赛/美景 + 课程 + 失物招领 + 组队
                 const [siteRes, courseRes, lfRes, teamRes] = await Promise.all([
-                    fetch(SUPABASE_URL + '/rest/v1/site_items?select=*&order=id.desc', { headers: adminHeaders, cf: { cacheTtl: 0 } }),
+                    fetch(SUPABASE_URL + '/rest/v1/site_items?select=id,kind,name,type,desc_text,link,created_at,owner_id,owner_nickname,status,view_count,course_id&order=id.desc', { headers: adminHeaders, cf: { cacheTtl: 0 } }),
                     fetch(SUPABASE_URL + '/rest/v1/courses?select=*&order=id.desc', { headers: adminHeaders, cf: { cacheTtl: 0 } }),
                     fetch(SUPABASE_URL + '/rest/v1/lost_found?select=*&order=id.desc', { headers: adminHeaders, cf: { cacheTtl: 0 } }),
                     fetch(SUPABASE_URL + '/rest/v1/teams?select=*&order=id.desc', { headers: adminHeaders, cf: { cacheTtl: 0 } })
@@ -159,7 +159,7 @@ export async function onRequest({ request, env }) {
                         type: r.kind, kind: r.kind, id: r.id,
                         title: r.name || r.desc_text || '未命名',
                         subtitle: r.kind === 'scenery' ? '校园美景' : (r.type || ''),
-                        owner: (r.owner_email || '').split('@')[0] || '平台',
+                        owner: r.owner_nickname || '平台',
                         status: r.status || 'approved',
                         created_at: r.created_at,
                         view_count: Number(r.view_count) || 0,

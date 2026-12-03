@@ -99,7 +99,7 @@ export async function onRequest({ request, env }) {
 
                 const [docs, reviews, teams] = await Promise.all([
                     getRows(SUPABASE_URL, SUPABASE_KEY, token,
-                        '/site_items?select=*&kind=eq.doc&course_id=eq.' + encodeURIComponent(id) + '&order=created_at.desc&limit=100'),
+                        '/site_items?select=id,kind,name,type,desc_text,link,created_at,owner_id,owner_nickname,status,view_count,course_id&kind=eq.doc&course_id=eq.' + encodeURIComponent(id) + '&order=created_at.desc&limit=100'),
                     getRows(SUPABASE_URL, SUPABASE_KEY, token,
                         '/course_reviews?select=*&course_id=eq.' + encodeURIComponent(id) + '&order=created_at.desc&limit=50'),
                     getRows(SUPABASE_URL, SUPABASE_KEY, token,
