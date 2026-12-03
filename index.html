@@ -18,8 +18,8 @@
     <link rel="stylesheet" href="assets/hh-plus.css?v=20261123b">
     <link rel="stylesheet" href="assets/hh-mobile.css?v=20261123b">
     <link rel="stylesheet" href="assets/hh-polish.css?v=20261201a">
-    <link rel="stylesheet" href="assets/stellar.css?v=20261124c">
-    <link rel="stylesheet" href="assets/hh-design.css?v=20261202a">
+    <link rel="stylesheet" href="assets/stellar.css?v=20261203e">
+    <link rel="stylesheet" href="assets/hh-design.css?v=20261203e">
     <title>浩海 study · 校园课程与组队</title>
     <style>
         /* 星空页关键兜底：即使 stellar.css 因缓存/网络没加载，也不会把
@@ -1581,8 +1581,9 @@ const FALLBACK_MODEL = 'openrouter/free';
 
             let newX = clientX - offsetX;
             let newY = clientY - offsetY;
-            newX = Math.max(0, Math.min(newX, window.innerWidth - ball.offsetWidth));
-            newY = Math.max(0, Math.min(newY, window.innerHeight - ball.offsetHeight));
+            // 留 6px 边距：吉祥物光环比球本身宽，贴边（0）会被屏幕裁掉一部分
+            newX = Math.max(6, Math.min(newX, window.innerWidth - ball.offsetWidth - 6));
+            newY = Math.max(6, Math.min(newY, window.innerHeight - ball.offsetHeight - 6));
             ball.style.left = newX + 'px';
             ball.style.top = newY + 'px';
             ball.style.right = 'auto';
@@ -2587,7 +2588,7 @@ const FALLBACK_MODEL = 'openrouter/free';
             if (doc.link && /^(https?:\/\/|\/)/i.test(String(doc.link).trim())) {
                 btnDownload.href = safeUrl(doc.link); btnDownload.innerText = "下载资料"; btnDownload.style.background = "#1890ff"; btnDownload.target = "_self"; btnDownload.removeAttribute("rel");
                 btnDownload.onclick = function (e) { e.preventDefault(); hhDownloadFile(doc.link, e, 0, doc.name); };
-                btnPreview.href = safeUrl(doc.link); btnPreview.innerText = "预览（WPS / QQ）"; btnPreview.style.background = "#eef2f8"; btnPreview.target = "_self"; btnPreview.removeAttribute("rel");
+                btnPreview.href = safeUrl(doc.link); btnPreview.innerText = "预览（WPS / QQ浏览器）"; btnPreview.style.background = "#eef2f8"; btnPreview.target = "_self"; btnPreview.removeAttribute("rel");
                 btnPreview.onclick = function (e) { e.preventDefault(); hhOpenFile(doc.link, e, 0); };
             } else {
                 [btnDownload, btnPreview].forEach(function (btn) {
@@ -2876,7 +2877,7 @@ const FALLBACK_MODEL = 'openrouter/free';
 <script src="assets/hh-mobile.js?v=20261123b"></script>
 <script src="assets/hh-polish.js?v=20261201a"></script>
 <script src="assets/hh-icons.js?v=20261128a"></script>
-<script src="assets/hh-mobile-fix.js?v=20261203a"></script>
+<script src="assets/hh-mobile-fix.js?v=20261203e"></script>
 <script>
     // PWA：注册 Service Worker（只在 https 下），并在已安装/APK 内隐藏“下载手机版”入口
     (function () {
