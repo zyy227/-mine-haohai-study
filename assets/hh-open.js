@@ -52,6 +52,10 @@
   function normalize(raw) {
     var url = String(raw == null ? '' : raw).trim();
     if (!url) return '';
+    // 本地双击 index.html（file://）预览时没有 /api 代理，
+    // safeUrl 转出的相对路径会变成打不开的 file:///.../api/...（"无标题"空白标签），
+    // 所以本地直接保留原始直链，电脑上也能正常预览/下载
+    if (location.protocol === 'file:' && /^https?:\/\//i.test(url)) return url;
     // 走站点自己的 URL 白名单/代理改写；没有则在本地做基础白名单
     if (typeof window.safeUrl === 'function') return window.safeUrl(url);
     if (/^(https?:\/\/|\/|#|\.\/)/i.test(url)) return url;
