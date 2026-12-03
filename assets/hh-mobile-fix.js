@@ -129,23 +129,6 @@
     nav.style.setProperty('-webkit-backdrop-filter', 'none', 'important');
     nav.style.setProperty('transition', 'none', 'important');
 
-    // 鸿蒙 WebView 对 env(safe-area-inset-top) 支持不一：实测一次，
-    // 若 CSS 变量没生效则按屏幕差异补顶部间距，避免文字/头像压到状态栏。
-    function detectSafeTop() {
-      var probe = document.createElement('div');
-      probe.style.cssText = 'position:fixed;top:0;left:0;height:0;width:1px;padding-top:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none';
-      document.body.appendChild(probe);
-      var envTop = parseFloat(getComputedStyle(probe).paddingTop) || 0;
-      document.body.removeChild(probe);
-      if (envTop <= 0) {
-        // viewport-fit=cover 下 WebView 会占满屏幕，屏幕高度与可视高度之差约为状态栏高度
-        var gap = Math.max(0, (screen.height || 0) - window.innerHeight);
-        if (gap >= 12 && gap <= 120) envTop = gap;
-      }
-      document.documentElement.style.setProperty('--hh-status-h', Math.round(envTop) + 'px');
-    }
-    detectSafeTop();
-
     // 用实测高度给正文留位，避免首屏被固定栏遮挡
     function pad() {
       var main = document.getElementById('main-screen');
@@ -154,9 +137,9 @@
       document.documentElement.style.setProperty('--hh-nav-h', (h + 4) + 'px');
     }
     pad();
-    setTimeout(function () { detectSafeTop(); pad(); }, 300);
-    setTimeout(function () { detectSafeTop(); pad(); }, 1200);
-    window.addEventListener('resize', function () { detectSafeTop(); pad(); });
+    setTimeout(function () { pad(); }, 300);
+    setTimeout(function () { pad(); }, 1200);
+    window.addEventListener('resize', function () { pad(); });
   }
 
   ready(function () {
