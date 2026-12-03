@@ -113,7 +113,7 @@ if os.path.exists(MAIN):
             src = src.replace("public class MainActivity extends BridgeActivity {",
                               "public class MainActivity extends BridgeActivity {\n"
                               "    @Override\n"
-                              "    protected void onCreate(Bundle savedInstanceState) {\n"
+                              "    public void onCreate(Bundle savedInstanceState) {\n"
                               "        registerPlugin(HhOpenPlugin.class);\n"
                               "        super.onCreate(savedInstanceState);\n"
                               "    }", 1)
