@@ -9,6 +9,33 @@
 (function () {
   'use strict';
 
+  var ua = navigator.userAgent || '';
+  var inApp = (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform())
+      || /;\s*wv\)/i.test(ua);
+
+  // APP 内不注册 SW（见 index.html）。从旧版升级上来时若还留着 SW，
+  // 它会挡住 WebView 错误回调，让 errorPath 失效，所以先注销并清缓存。
+  // sessionStorage 保证最多刷新一次，避免死循环。
+  if (inApp) {
+    var GUARD = 'hh_sw_cleanup';
+    try { if (sessionStorage.getItem(GUARD) === '1') return; } catch (_) {}
+    if (!('serviceWorker' in navigator)) return;
+    navigator.serviceWorker.getRegistrations().then(function (regs) {
+      if (!regs.length) return;
+      Promise.all(regs.map(function (r) { return r.unregister(); })).then(function () {
+        if (window.caches && caches.keys) {
+          return caches.keys().then(function (keys) {
+            return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+          });
+        }
+      }).then(function () {
+        try { sessionStorage.setItem(GUARD, '1'); } catch (_) {}
+        location.reload();
+      }).catch(function () {});
+    }).catch(function () {});
+    return;
+  }
+
   var VERSION_KEY = 'hh_cache_version';   // 本地已应用的线上版本名
 
   // 从 sw.js 源码解析 const CACHE = 'xxx'；加时间戳绕过 HTTP 缓存
