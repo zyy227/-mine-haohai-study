@@ -151,7 +151,7 @@
 
         /* ========== 主界面 ========== */
         /* 顶部深色渐变 + 深蓝兜底：压住背景图顶部的浅色，消除进入界面时的白边 */
-        #main-screen { display: none; opacity: 0; transition: opacity 0.8s ease; min-height: 100vh; background-color: #0a2247; background-image: linear-gradient(180deg, rgba(8,28,60,.97) 0, rgba(8,28,60,.88) 90px, rgba(8,28,60,.42) 180px, rgba(8,28,60,0) 300px), url('二界面背景.jpg'); background-size: cover; background-attachment: fixed; background-position: center; border-top: 1px solid transparent; }
+        #main-screen { display: none; opacity: 0; transition: opacity 0.8s ease; min-height: 100vh; background-color: #0a2247; background-image: linear-gradient(180deg, rgba(8,28,60,.97) 0, rgba(8,28,60,.88) 90px, rgba(8,28,60,.42) 180px, rgba(8,28,60,0) 300px), url('背景.jpg'); background-size: cover; background-attachment: fixed; background-position: center; border-top: 1px solid transparent; }
         .navbar { position: sticky; top: 0; z-index: 800; background: rgba(0, 64, 133, 0.75); backdrop-filter: blur(10px); color: white; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.1); }
         .navbar-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
         .nav-back { position: static; transform: none; flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.35); background: rgba(255,255,255,0.18); color: #fff; font-size: 18px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; }
@@ -269,7 +269,7 @@
             position: fixed; right: 24px; bottom: 24px; width: 60px; height: 60px; border-radius: 50%;
             background: radial-gradient(circle at 35% 28%, #1e4a8f 0%, #0d2a63 45%, #061436 100%);
             color: white; display: flex; align-items: center; justify-content: center;
-            cursor: grab; z-index: 10001;
+            cursor: grab; z-index: 10001; touch-action: none;
             box-shadow: 0 2px 12px rgba(40,110,220,0.35);
             user-select: none; transition: transform 0.2s;
         }
@@ -492,6 +492,9 @@
     <!-- 首页标识排版：新闻左下 / 关于右下 / 搜索栏收窄 / 账号工具右上（PC 端，变量可配置）
          必须放在内联 </style> 之后，才能覆盖上面的默认布局定义 -->
     <link rel="stylesheet" href="assets/hh-home-layout.css?v=20261126b">
+
+    <!-- 主界面校园风覆盖层：必须放在内联样式之后，靠后覆盖生效 -->
+    <link rel="stylesheet" href="assets/hh-campus.css?v=20261203b">
 
     <!-- SDK 多 CDN 同步兜底：jsdelivr 挂了立即同步切换到 unpkg，解决"登录组件未加载" -->
     <!-- Supabase SDK：优先从本站加载（不依赖国外 CDN，国内手机/电脑均可稳定登录注册） -->
