@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <!-- 缓存自愈：尽早执行，发现旧缓存自动清理并刷新一次（解决"重装也看不到新功能"） -->
-    <script src="assets/hh-cache.js?v=20261123c"></script>
+    <script src="assets/hh-cache.js?v=20261203a"></script>
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <!-- PWA：可添加到手机主屏幕、全屏运行 -->
     <link rel="manifest" href="manifest.json">
@@ -2900,7 +2900,9 @@ const FALLBACK_MODEL = 'openrouter/free';
             }
         } catch (_) {}
 
-        if ('serviceWorker' in navigator && location.protocol === 'https:') {
+        // APP 内不注册 SW：它会挡住 WebView 的 onReceivedError，
+        // Capacitor 的 errorPath 就没机会显示本地错误页
+        if (!native && 'serviceWorker' in navigator && location.protocol === 'https:') {
             window.addEventListener('load', function () {
                 navigator.serviceWorker.register('/sw.js').catch(function () {});
             });
