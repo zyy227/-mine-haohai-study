@@ -8,21 +8,16 @@
   'use strict';
 
   // 统一显示名：p0.js 会调用这两个函数。
-  // 优先用注册时写入的 user_metadata.username，其次用 profile.nickname，最后回退邮箱前缀。
-  function hhEmailPrefix(email) {
-    var value = String(email == null ? '' : email).trim();
-    return value ? value.split('@')[0] : '';
-  }
-
+  // 显示名绝不回退到邮箱：没有昵称就显示"同学"，避免把邮箱账号暴露出去
   function displayUserName(user) {
     if (!user) return '同学';
     var meta = user.user_metadata || user.userMetadata || {};
-    var name = meta.username || user.nickname || hhEmailPrefix(user.email);
+    var name = meta.username || user.nickname;
     return String(name == null ? '' : name).trim() || '同学';
   }
 
   function hhDisplayNameForUser(uid, email, fallback) {
-    return hhEmailPrefix(email) || String(fallback == null ? '' : fallback).trim();
+    return String(fallback == null ? '' : fallback).trim() || '同学';
   }
 
   window.displayUserName = displayUserName;
