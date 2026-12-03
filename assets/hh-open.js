@@ -3,6 +3,7 @@
    下载：APP 内 DownloadManager → 浏览器 blob 下载 → 链接回退。
    转 PDF 是 WPS / QQ 浏览器自带功能，网页这边只负责把文件交给它们。
    配置：window.HH_OPEN 可覆盖 forceSelf / useSystemBrowser。
+   浏览器预览不能用 window.open(..., 'noopener')——Chrome/Edge 会返回 null 触发误判，变成开两个页面。
 */
 (function () {
   'use strict';
@@ -128,9 +129,15 @@
       return true;
     }
 
-    // 浏览器：只开一个标签。noopener 防止空白页/反向脚本；features 固定
-    var w = window.open(absolute, '_blank', 'noopener,noreferrer');
-    if (!w) { window.location.href = absolute; } // 被拦截则本页打开
+    // 浏览器：只开一个标签。
+    // 注意：features 里带 noopener 时，Chrome/Edge 的 window.open 会返回 null，
+    // 下面的“被拦截则本页打开”就会误判，结果新标签 + 本页都跳过去，变成两个页面。
+    var w = window.open(absolute, '_blank');
+    if (w) {
+      try { w.opener = null; } catch (e) {}
+    } else {
+      window.location.href = absolute;
+    }
     return true;
   }
 
@@ -192,6 +199,19 @@
           return true;
         } catch (e) { /* 原生不可用时回退 */ }
       }
+      // 旧 APK 没有原生下载，WebView 里 <a download> 基本没反应；
+      // 交给系统浏览器处理，至少能保存，并说清楚怎样才能一键下载。
+      var Browser = plugins().Browser;
+      if (Browser && typeof Browser.open === 'function') {
+        try {
+          var opening = Browser.open({ url: absolute });
+          if (opening && typeof opening.catch === 'function') opening.catch(browserDownload);
+          showMsg('请在打开的页面里保存到手机；更新 APK 后可直接下载', 'info');
+          return true;
+        } catch (e) {}
+      }
+      showMsg('当前 APP 版本太旧，下载请更新 APK 后再试', 'info');
+      return true;
     }
     browserDownload();
     return true;
