@@ -1451,6 +1451,9 @@ const FALLBACK_MODEL = 'openrouter/free';
         function returnToStart() {
             if (history.state && history.state.page === 'main' && history.length > 1) {
                 history.back();
+                setTimeout(function () {
+                    if (history.state && history.state.page === 'main') goBackToStart();
+                }, 350);
             } else {
                 goBackToStart();
             }
@@ -1544,6 +1547,14 @@ const FALLBACK_MODEL = 'openrouter/free';
                 document.getElementById("global-search").value = ""; 
                 document.querySelectorAll('.module-card').forEach(c => c.style.display = 'block');
             }, 800);
+        }
+
+        // 直接打开 /#main 时补一条首页历史，浏览器后退才有地方可去
+        if (location.hash === '#main' && (!history.state || history.state.page !== 'main')) {
+            try {
+                history.replaceState({ page: 'start' }, '', location.pathname + location.search);
+                history.pushState({ page: 'main', view: 'all' }, '', '#main');
+            } catch (_) {}
         }
 
         function triggerSearch() {
