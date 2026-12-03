@@ -255,6 +255,8 @@
         .detail-info { margin-bottom: 10px; color: #666; font-size: 14px; }
         .detail-desc { background: #f8f9fa; padding: 15px; border-radius: 8px; font-size: 14px; color: #333; margin-bottom: 20px; line-height: 1.6;}
         .download-btn { display: block; width: 100%; text-align: center; padding: 12px 0; background: #1890ff; color: white; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 16px; transition: background 0.3s;}
+        .download-actions { display: flex; gap: 10px; }
+        .download-btn.secondary { background: #eef2f8; color: #14346a; }
         #scenery-modal .modal-content { max-width: 800px; padding: 10px; background: #000; }
         #scenery-modal .close-modal { color: white; z-index: 10; text-shadow: 0 0 5px black;}
         #scenery-modal img { width: 100%; max-height: 70vh; object-fit: contain; border-radius: 8px;}
@@ -554,8 +556,11 @@
             <h3 class="detail-title" id="modal-doc-title">资料名称</h3>
             <div class="detail-info">👤 上传者：<span id="modal-doc-type" style="font-weight:bold; color:#0c5460;"></span></div>
             <div class="detail-info">🕒 状态：<span style="color:#28a745;">已共享</span></div>
-            <div class="detail-desc">这是一个优质的校园共享资料。点击下方按钮即可前往查看或下载。</div>
-            <a href="#" class="download-btn" id="modal-doc-link">📥 点击下载 / 预览资料</a>
+            <div class="detail-desc">下载保存到本地，或交给 WPS / QQ 浏览器预览。转 PDF 在打开的应用里操作。</div>
+            <div class="download-actions">
+                <a href="#" class="download-btn" id="modal-doc-download">下载资料</a>
+                <a href="#" class="download-btn secondary" id="modal-doc-link">预览资料</a>
+            </div>
         </div>
     </div>
 
@@ -2577,11 +2582,22 @@ const FALLBACK_MODEL = 'openrouter/free';
             trackMetric('download', id);   // 统计：资料被查看
             document.getElementById("modal-doc-title").innerText = doc.name;
             document.getElementById("modal-doc-type").innerText = doc.type;
-            let btn = document.getElementById("modal-doc-link");
+            let btnDownload = document.getElementById("modal-doc-download");
+            let btnPreview = document.getElementById("modal-doc-link");
             if (doc.link && /^(https?:\/\/|\/)/i.test(String(doc.link).trim())) {
-                btn.href = safeUrl(doc.link); btn.innerText = "📥 点击下载 / 预览资料"; btn.style.background = "#1890ff"; btn.target = "_self"; btn.removeAttribute("rel"); btn.onclick = function (e) { e.preventDefault(); hhOpenFile(doc.link, e, id); };
+                btnDownload.href = safeUrl(doc.link); btnDownload.innerText = "下载资料"; btnDownload.style.background = "#1890ff"; btnDownload.target = "_self"; btnDownload.removeAttribute("rel");
+                btnDownload.onclick = function (e) { e.preventDefault(); hhDownloadFile(doc.link, e, 0, doc.name); };
+                btnPreview.href = safeUrl(doc.link); btnPreview.innerText = "预览（WPS / QQ）"; btnPreview.style.background = "#eef2f8"; btnPreview.target = "_self"; btnPreview.removeAttribute("rel");
+                btnPreview.onclick = function (e) { e.preventDefault(); hhOpenFile(doc.link, e, 0); };
             } else {
-                btn.href = "javascript:void(0);"; btn.innerText = "⚠️ 该资料未提供下载链接"; btn.style.background = "#999"; btn.onclick = function(e) { e.preventDefault(); alert("上传者没有留下下载链接哦！"); };
+                [btnDownload, btnPreview].forEach(function (btn) {
+                    btn.href = "javascript:void(0);"; btn.innerText = "暂无链接"; btn.style.background = "#999";
+                    btn.onclick = function (e) {
+                        e.preventDefault();
+                        if (window.showToast) window.showToast('上传者没有留下下载链接', 'err');
+                        else if (window.p0Toast) window.p0Toast('上传者没有留下下载链接', 'err');
+                    };
+                });
             }
             document.getElementById("doc-detail-modal").style.display = "flex";
         }
@@ -2854,7 +2870,7 @@ const FALLBACK_MODEL = 'openrouter/free';
         </div>
     </div>
 <script>window.HH_OPEN = { useSystemBrowser: true };</script><!-- 手机 APP 内：文件下载/预览交给系统浏览器（WebView 内直接导航到文件链接会静默失败，表现为"点击没反应"） -->
-<script src="assets/hh-open.js?v=20261202b"></script>
+<script src="assets/hh-open.js?v=20261203a"></script>
 <script src="assets/p0.js?v=20261123b"></script>
 <script src="assets/hh-plus.js?v=20261123b"></script>
 <script src="assets/hh-mobile.js?v=20261123b"></script>
