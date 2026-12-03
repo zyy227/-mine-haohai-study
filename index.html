@@ -697,6 +697,12 @@
                 <span>一个由学生自己维护的校园网络：把课程资料、竞赛组队、校园互助沉淀下来，让每个同学都能找到自己要的那一份。</span>
             </div>
 
+            <footer class="site-foot">
+                <div>浩海 Study · 学生自建学习资料站</div>
+                <div>开发：浩海study开发团队 · 内容审核：站点管理员 · 开发时间：2026.12</div>
+                <div>本站内容最终解释权归浩海study开发团队所有</div>
+            </footer>
+
         </div>
         </div><!-- /page-home -->
     </div>
@@ -787,11 +793,6 @@
             <section class="p0-view" id="p0-mine"></section>
             <section class="p0-view" id="p0-stats"></section>
 
-            <footer class="site-foot">
-                <div>浩海 Study · 学生自建学习资料站</div>
-                <div>开发：浩海study开发团队 · 内容审核：站点管理员 · 开发时间：2026.12</div>
-                <div>本站内容最终解释权归浩海study开发团队所有</div>
-            </footer>
         </div>
     </div>
 
@@ -1429,7 +1430,8 @@ const FALLBACK_MODEL = 'openrouter/free';
             }, 800); 
         }
 
-        // 返回：在功能模块里先回到首页（资料·比赛·美景），首页再返回才回开始页
+        // 返回：在功能模块里先回到首页（资料·比赛·美景），首页再返回直接回开始页。
+        // 不依赖 history.back()——切换动画或历史状态异常时也能立即回去
         function returnToStart() {
             var activeTab = document.querySelector('.p0-tab.active');
             var mod = activeTab ? activeTab.getAttribute('data-mod') : '';
@@ -1437,11 +1439,7 @@ const FALLBACK_MODEL = 'openrouter/free';
                 p0Show('all');
                 return;
             }
-            if (history.state && history.state.page === 'main' && history.length > 1) {
-                history.back();
-            } else {
-                goBackToStart();
-            }
+            goBackToStart();
         }
 
         // 安卓 App 内：从屏幕左/右边缘向内滑 → 返回搜索页

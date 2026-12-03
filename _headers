@@ -7,3 +7,9 @@
 /download/haohai.apk
   Content-Type: application/vnd.android.package-archive
   Content-Disposition: attachment
+# 页面入口不缓存：避免部署后用户仍拿到旧 index.html（表现为"改了没生效"）
+/index.html
+  Cache-Control: no-cache
+
+/
+  Cache-Control: no-cache
