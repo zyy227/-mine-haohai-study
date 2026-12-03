@@ -185,6 +185,20 @@
         .site-intro { font-size: 13px; color: rgba(255,255,255,0.88); margin: 0 0 14px; line-height: 1.7; }
         .item-meta { flex-basis: 100%; margin-top: 4px; font-size: 12px; color: #6b7a8c; }
         .site-foot { text-align: center; font-size: 12px; color: rgba(255,255,255,0.55); line-height: 1.9; padding: 22px 0 30px; }
+        @media (min-width: 900px) {
+            .site-foot {
+                position: fixed;
+                left: 50%;
+                bottom: 18px;
+                transform: translateX(-50%);
+                width: min(520px, calc(100vw - 700px));
+                padding: 10px 14px;
+                z-index: 6;
+                color: rgba(255,255,255,0.82);
+                background: rgba(8, 18, 32, 0.42);
+                border-radius: 8px;
+            }
+        }
         .p0-tab:hover { background: #eef3fb; }
         .add-btn:hover { background: #1e7e34; }
         .submit-btn:hover { background: #0d6efd; }
@@ -1398,7 +1412,9 @@ const FALLBACK_MODEL = 'openrouter/free';
         // 后退回到非 #main 记录（初始页/开始页）→ 显示开始页。
         // 不依赖 main-screen 的 display 判断，切换动画进行中也能正确回退
         window.onpopstate = function () {
-            if (!history.state || history.state.page !== 'main') {
+            if (history.state && history.state.page === 'main') {
+                enterMain(history.state.view || 'all');
+            } else {
                 goBackToStart();
             }
         };
@@ -1433,13 +1449,11 @@ const FALLBACK_MODEL = 'openrouter/free';
         // 返回：在功能模块里先回到首页（资料·比赛·美景），首页再返回直接回开始页。
         // 不依赖 history.back()——切换动画或历史状态异常时也能立即回去
         function returnToStart() {
-            var activeTab = document.querySelector('.p0-tab.active');
-            var mod = activeTab ? activeTab.getAttribute('data-mod') : '';
-            if (mod && mod !== 'all' && typeof p0Show === 'function') {
-                p0Show('all');
-                return;
+            if (history.state && history.state.page === 'main' && history.length > 1) {
+                history.back();
+            } else {
+                goBackToStart();
             }
-            goBackToStart();
         }
 
         // 安卓 App 内：从屏幕左/右边缘向内滑 → 返回搜索页

@@ -1,10 +1,10 @@
-/* 浩海 study PWA Service Worker
+﻿/* 浩海 study PWA Service Worker
    策略：
    - 页面导航：先走网络，拿到新的 index.html；断网时回退 offline.html
    - 静态资源：缓存优先，后台更新
    - API / 管理后台 / APK 下载：不缓存，直接走网络
 */
-const CACHE = 'haohai-shell-v19';
+const CACHE = 'haohai-shell-v20';
 
 // 只预缓存不带 ?v= 的稳定资源；assets 模块靠运行时缓存兜底，
 // 预缓存带资源反而与页面引用的带版本号 URL 对不上、白白浪费
@@ -97,6 +97,7 @@ self.addEventListener('fetch', function (event) {
         })
     );
 });
+
 
 
 
