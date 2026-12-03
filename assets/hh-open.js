@@ -129,6 +129,17 @@
       return true;
     }
 
+    // 浏览器：图片/PDF/文本这些能直接看的类型才开新标签。
+    // doc/docx/ppt 这类文件浏览器打开只会触发下载，新标签停在“无标题”，
+    // 再手动点下载栏的“打开”又出一个 WPS 窗口，看起来像打开了两个网页。
+    // 所以这类文件在浏览器里直接走下载，不留空白标签。
+    var inlinePreview = /\.(pdf|png|jpe?g|gif|webp|bmp|svg|txt|html?)(\?|#|$)/i.test(url);
+    if (!inlinePreview) {
+      downloadFile(absolute, null, 0, cleanName('', absolute));
+      showMsg('浏览器不能直接预览这个文档，已开始下载；打开后可用 WPS 查看或转 PDF', 'info');
+      return true;
+    }
+
     // 浏览器：只开一个标签。
     // 注意：features 里带 noopener 时，Chrome/Edge 的 window.open 会返回 null，
     // 下面的“被拦截则本页打开”就会误判，结果新标签 + 本页都跳过去，变成两个页面。

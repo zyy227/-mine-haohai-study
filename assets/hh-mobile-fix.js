@@ -5,6 +5,7 @@
    可配置：window.HH_MOBILE_FIX = {
      enableSplashSkip: true,   // 是否自动从入口页进入主界面
      splashDelay: 120,         // 进入主界面的延时（ms），给 splash 一点缓冲
+     resetModuleOnStart: true, // 启动时回到首页顶部，不恢复上次的课程模块
      moveAdminToMine: true,    // 是否把管理后台按钮移到"我的"页头像右侧
      enableNavStickFix: true   // 是否修复导航栏抖动
    }
@@ -16,6 +17,7 @@
   var DEFAULT = {
     enableSplashSkip: true,    // 手机打开 App 自动直达主界面，跳过启动页动画（配合无图启动屏）
     splashDelay: 120,
+    resetModuleOnStart: true,  // 冷启动回到首页，避免 WebView 恢复上次的课程模块/滚动位置
     moveAdminToMine: true,
     enableNavStickFix: true
   };
@@ -43,6 +45,14 @@
     setTimeout(function () {
       if (typeof window.enterMain === 'function') {
         try { window.enterMain('all'); } catch (e) {}
+      }
+      // 冷启动强制回到首页顶部：WebView 会恢复上次的模块/滚动位置，
+      // 不重置就会从首页直接落到课程那一栏。
+      if (CFG.resetModuleOnStart) {
+        setTimeout(function () {
+          try { if (typeof window.p0Show === 'function') window.p0Show('all'); } catch (e) {}
+          try { window.scrollTo(0, 0); } catch (e) {}
+        }, 900);
       }
     }, CFG.splashDelay);
   }
@@ -118,6 +128,24 @@
     nav.style.setProperty('backdrop-filter', 'none', 'important');
     nav.style.setProperty('-webkit-backdrop-filter', 'none', 'important');
     nav.style.setProperty('transition', 'none', 'important');
+
+    // 鸿蒙 WebView 对 env(safe-area-inset-top) 支持不一：实测一次，
+    // 若 CSS 变量没生效则按屏幕差异补顶部间距，避免文字/头像压到状态栏。
+    function detectSafeTop() {
+      var probe = document.createElement('div');
+      probe.style.cssText = 'position:fixed;top:0;left:0;height:0;width:1px;padding-top:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none';
+      document.body.appendChild(probe);
+      var envTop = parseFloat(getComputedStyle(probe).paddingTop) || 0;
+      document.body.removeChild(probe);
+      if (envTop <= 0) {
+        // viewport-fit=cover 下 WebView 会占满屏幕，屏幕高度与可视高度之差约为状态栏高度
+        var gap = Math.max(0, (screen.height || 0) - window.innerHeight);
+        if (gap >= 12 && gap <= 120) envTop = gap;
+      }
+      document.documentElement.style.setProperty('--hh-status-h', Math.round(envTop) + 'px');
+    }
+    detectSafeTop();
+
     // 用实测高度给正文留位，避免首屏被固定栏遮挡
     function pad() {
       var main = document.getElementById('main-screen');
@@ -126,9 +154,9 @@
       document.documentElement.style.setProperty('--hh-nav-h', (h + 4) + 'px');
     }
     pad();
-    setTimeout(pad, 300);
-    setTimeout(pad, 1200);
-    window.addEventListener('resize', pad);
+    setTimeout(function () { detectSafeTop(); pad(); }, 300);
+    setTimeout(function () { detectSafeTop(); pad(); }, 1200);
+    window.addEventListener('resize', function () { detectSafeTop(); pad(); });
   }
 
   ready(function () {
