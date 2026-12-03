@@ -2870,13 +2870,13 @@ const FALLBACK_MODEL = 'openrouter/free';
         </div>
     </div>
 <script>window.HH_OPEN = { useSystemBrowser: true };</script><!-- 手机 APP 内：文件下载/预览交给系统浏览器（WebView 内直接导航到文件链接会静默失败，表现为"点击没反应"） -->
-<script src="assets/hh-open.js?v=20261203b"></script>
+<script src="assets/hh-open.js?v=20261203c"></script>
 <script src="assets/p0.js?v=20261123b"></script>
 <script src="assets/hh-plus.js?v=20261123b"></script>
 <script src="assets/hh-mobile.js?v=20261123b"></script>
 <script src="assets/hh-polish.js?v=20261201a"></script>
 <script src="assets/hh-icons.js?v=20261128a"></script>
-<script src="assets/hh-mobile-fix.js?v=20261202a"></script>
+<script src="assets/hh-mobile-fix.js?v=20261203a"></script>
 <script>
     // PWA：注册 Service Worker（只在 https 下），并在已安装/APK 内隐藏“下载手机版”入口
     (function () {
@@ -2913,6 +2913,18 @@ const FALLBACK_MODEL = 'openrouter/free';
     };
 </script>
 <script>
+    // 刷新 #main 时直接回到主界面，避免先闪一下起始页/星空再切回来
+    (function () {
+        if (location.hash !== '#main') return;
+        var start = document.getElementById('start-screen');
+        var main = document.getElementById('main-screen');
+        if (!start || !main) return;
+        start.style.display = 'none'; start.style.opacity = '0';
+        main.style.display = 'block'; main.style.opacity = '1';
+        try { history.replaceState({ page: 'main', view: 'all' }, '', '#main'); } catch (_) {}
+    })();
+</script>
+<script>
     // 桌面端才加载 Three.js 星空，手机端完全不下载这份 544KB 的包
     (function () {
         var loaded = false;
@@ -2926,7 +2938,7 @@ const FALLBACK_MODEL = 'openrouter/free';
             if (loaded) return;
             loaded = true;
             var script = document.createElement('script');
-            script.src = 'assets/stellar.js?v=20261124c';
+            script.src = 'assets/stellar.js?v=20261124d';
             script.defer = true;
             script.onerror = function () {
                 document.documentElement.classList.remove('stellar-desktop');
