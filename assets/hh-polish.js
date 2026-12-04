@@ -176,12 +176,6 @@
     if (!ball || $('#hh-mascot')) return;
     ball.classList.add('hh-mascot-host');
 
-    // 清掉旧图标/光环，保留球的拖拽/点击功能
-    var oldIcon = ball.querySelector('.ai-chip-icon');
-    if (oldIcon) oldIcon.style.display = 'none';
-    var oldRing = ball.querySelector('.ai-chip-ring');
-    if (oldRing) oldRing.style.display = 'none';
-
     var wrap = document.createElement('span');
     wrap.id = 'hh-mascot';
     wrap.innerHTML =

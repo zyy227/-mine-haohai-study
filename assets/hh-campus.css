@@ -467,8 +467,6 @@
 
 @media (max-width: 820px) {
   /* ============ 14) 手机端 AI 助手：只留云朵和光环，去掉旧球形图标与黄底 ============ */
-  body.hh-mobile-shell #ai-ball .ai-chip-icon,
-  body.hh-mobile-shell #ai-ball .ai-chip-ring,
   body.hh-mobile-shell #ai-ball::after { display: none !important; }
   body.hh-mobile-shell #ai-ball.hh-mascot-host {
     background: transparent !important;
