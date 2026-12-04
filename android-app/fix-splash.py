@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-修复 Android 12+ 原生启动页的默认蓝色 X 和白色背景。
+启动页主题：白底 + 应用图标。
 
 Capacitor 模板只写了：
   <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
@@ -8,13 +8,16 @@ Capacitor 模板只写了：
   </style>
 Android 12 会忽略这个 android:background，改用系统 SplashScreen 的
 windowSplashScreenBackground + windowSplashScreenAnimatedIcon，于是显示
-白色背景和 Capacitor 默认图标（蓝色 X）。
+默认背景和 Capacitor 默认图标（蓝色 X）。
+
+手机端欢迎页本身是白底，启动页也用白底衔接；图标换成应用自己的
+launcher 图标，避免出现 Capacitor 默认的蓝色 X。
 
 这个脚本：
-1. 把背景色 hh_splash_bg=#0a2247 写进 colors.xml
+1. 把背景色 hh_splash_bg=#ffffff 写进 colors.xml
 2. 重写 values/styles.xml 与 values-v31/styles.xml 的启动主题：
    纯色背景 + @mipmap/ic_launcher（自适应图标，各 OEM 兼容）
-3. 把所有 splash*.png 覆盖为 #0a2247 纯色，作为旧系统兜底
+3. 把所有 splash*.png 覆盖为 #ffffff 纯色，作为旧系统兜底
 
 在 GitHub Actions 的 `npx capacitor-assets generate --android` 之后运行。
 """
@@ -24,8 +27,8 @@ import struct
 import zlib
 
 RES = os.path.join("android", "app", "src", "main", "res")
-BG = "#0a2247"
-BG_RGB = (10, 34, 71)
+BG = "#ffffff"
+BG_RGB = (255, 255, 255)
 
 # 启动屏只保留系统/兼容库认的标准属性：纯色背景 + 自适应 launcher 图标。
 # 不要用 PNG 位图做 windowSplashScreenAnimatedIcon——荣耀/华为等 OEM 的启动屏框架
@@ -152,4 +155,4 @@ if __name__ == "__main__":
         patch_colors()
         patch_styles()
         patch_splash_images()
-        print("splash fixed: #0a2247 background + launcher icon on all Android versions")
+        print("splash fixed: #ffffff background + launcher icon on all Android versions")
