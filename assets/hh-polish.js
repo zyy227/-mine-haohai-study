@@ -179,7 +179,6 @@
     var wrap = document.createElement('span');
     wrap.id = 'hh-mascot';
     wrap.innerHTML =
-      '<span class="hh-mascot-glow"></span>' +
       '<span class="hh-mascot-cloud">' +
         '<span class="hh-cloud-inner">' +
           '<img class="hh-cloud-img" src="' + CFG.mascotImages.cloud + '" alt="">' +

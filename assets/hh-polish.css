@@ -99,18 +99,7 @@ body.hh-mobile-shell #ai-ball {
     pointer-events: none;
 }
 /* 球外的香槟金旋转光环（纯 transform 旋转，浏览器可 GPU 合成） */
-.hh-mascot-glow {
-    position: absolute;
-    left: 50%; top: 50%;
-    width: 66px; height: 66px;
-    margin: -33px 0 0 -33px;
-    border-radius: 50%;
-    background: #2f6fed;
-    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
-    mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
-    animation: hh-mascot-spin 4.2s linear infinite;
-    z-index: 0;
-}
+.hh-mascot-glow { display: none !important; }
 @keyframes hh-mascot-spin { to { transform: rotate(360deg); } }
 
 /* 云朵主体：缓慢轻微漂浮（transform 动画，可 GPU 合成） */
