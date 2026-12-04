@@ -466,12 +466,13 @@
 }
 
 @media (max-width: 820px) {
-  /* ============ 14) 手机端 AI 助手：只留云朵和光环，去掉旧球形图标与黄底 ============ */
+  /* ============ 14) 手机端 AI 助手：只留云朵，去掉光环与黄底 ============ */
   body.hh-mobile-shell #ai-ball::after { display: none !important; }
   body.hh-mobile-shell #ai-ball.hh-mascot-host {
     background: transparent !important;
     box-shadow: none !important;
   }
+  body.hh-mobile-shell .hh-mascot-glow { display: none !important; }
 
   /* ============ 15) 欢迎页：手机端白底，文字改深蓝 ============ */
   body.hh-mobile-shell #start-screen {
