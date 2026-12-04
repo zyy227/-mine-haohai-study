@@ -464,3 +464,83 @@
     margin-bottom: -1px;
   }
 }
+
+/* ============ 14) AI 助手：只留云朵和光环，去掉旧球形图标与黄底 ============ */
+#ai-ball .ai-chip-icon,
+#ai-ball .ai-chip-ring,
+#ai-ball::after { display: none !important; }
+#ai-ball.hh-mascot-host {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* ============ 15) 欢迎页：手机端白底，文字改深蓝 ============ */
+body.hh-mobile-shell #start-screen {
+  background: #fff !important;
+  background-image: none !important;
+}
+body.hh-mobile-shell #start-screen .welcome-text {
+  color: #1a3c63 !important;
+  text-shadow: none !important;
+}
+body.hh-mobile-shell #start-screen .site-foot,
+body.hh-mobile-shell #start-screen .p0-about,
+body.hh-mobile-shell #start-screen .news-tip {
+  color: #556b83 !important;
+  text-shadow: none !important;
+}
+body.hh-mobile-shell #start-screen .news-card {
+  background: #fff !important;
+  border: 1px solid #e6ebf2 !important;
+  box-shadow: none !important;
+  color: #1a3c63 !important;
+}
+body.hh-mobile-shell #start-screen .news-card h3 { color: #142f4e !important; }
+body.hh-mobile-shell #start-screen .start-auth .auth-btn {
+  background: #f5f7fa !important;
+  color: #1a3c63 !important;
+  border-color: #d6e0ec !important;
+}
+body.hh-mobile-shell #start-screen .start-auth .auth-btn.primary {
+  background: #1a3c63 !important;
+  color: #fff !important;
+  border-color: #1a3c63 !important;
+}
+body.hh-mobile-shell #start-screen #sakura-canvas { display: none !important; }
+
+/* 启动瞬间：旧图标隐藏后、云朵注入前，球保持透明，避免闪一下深蓝圆 */
+#ai-ball { background: transparent !important; box-shadow: none !important; }
+
+/* 欢迎页白底配套：搜索框、导航按钮、下载按钮 */
+body.hh-mobile-shell #start-screen .nav-tab {
+  background: #f5f7fa !important;
+  color: #556b83 !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+body.hh-mobile-shell #start-screen .nav-tab.active {
+  background: #1a3c63 !important;
+  color: #fff !important;
+}
+body.hh-mobile-shell #start-screen .search-container {
+  background: #fff !important;
+  border: 1px solid #d6e0ec !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+body.hh-mobile-shell #start-screen .start-auth .auth-user { color: #1a3c63 !important; text-shadow: none !important; }
+body.hh-mobile-shell .install-guide,
+body.hh-mobile-shell .download-fab {
+  background: #1a3c63 !important;
+  box-shadow: none !important;
+}
+
+body.hh-mobile-shell #start-screen .p0-about {
+  background: #fff !important;
+  border: 1px solid #e6ebf2 !important;
+  color: #1a3c63 !important;
+  backdrop-filter: none !important;
+}
+body.hh-mobile-shell #start-screen .p0-about b { color: #142f4e !important; }
+body.hh-mobile-shell .download-fab,
+body.hh-mobile-shell .install-guide { color: #fff !important; }
