@@ -30,18 +30,24 @@ BG_RGB = (10, 34, 71)
 # 启动屏只保留系统/兼容库认的标准属性：纯色背景 + 自适应 launcher 图标。
 # 不要用 PNG 位图做 windowSplashScreenAnimatedIcon——荣耀/华为等 OEM 的启动屏框架
 # 遇到 BitmapDrawable 会直接崩溃（2026-12 实测：部分机型启动闪退）
+# windowNoTitle/windowActionBar 必须显式关掉：Theme.SplashScreen 不继承 NoActionBar，
+# Android 10 等旧系统会在启动窗口上露出标题栏（应用名 + WebView 加载进度条）
 LAUNCH_STYLE = """    <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">@color/hh_splash_bg</item>
         <item name="android:windowBackground">@color/hh_splash_bg</item>
         <item name="windowSplashScreenBackground">%s</item>
         <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
     </style>""" % BG
 
 V31_LAUNCH_STYLE = """    <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:windowSplashScreenBackground">%s</item>
         <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
     </style>""" % BG
 
 V31_STYLE = "<resources>\n" + V31_LAUNCH_STYLE + "\n</resources>\n"
