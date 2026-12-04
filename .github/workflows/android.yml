@@ -47,6 +47,9 @@ jobs:
       - name: Generate app icon
         run: npx capacitor-assets generate --android
 
+      - name: Apply splash theme fix
+        run: python3 fix-splash.py
+
       - name: Add preview/download plugin
         run: python3 add-open-plugin.py
 
