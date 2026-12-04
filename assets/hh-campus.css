@@ -354,6 +354,17 @@
 .dp-del { background: transparent !important; color: #9a5b52 !important; }
 .action-card-btns .btn-publish { background: var(--hhc-navy) !important; border-color: var(--hhc-navy) !important; }
 
+@media (max-width: 820px) {
+  /* 手机端所有页面统一白底，不引用背景.jpg */
+  html,
+  body,
+  #start-screen,
+  #main-screen {
+    background-color: #fff !important;
+    background-image: none !important;
+  }
+}
+
 /* ============ 13) 手机端：纯白底，不用晚霞蒙版 ============ */
 @media (max-width: 820px) {
   /* 首页顶部五个标签：底部 Tab 已提供同样入口，手机端隐藏这排 */
@@ -472,7 +483,6 @@
     background: transparent !important;
     box-shadow: none !important;
   }
-  body.hh-mobile-shell .hh-mascot-glow { display: none !important; }
 
   /* ============ 15) 欢迎页：手机端白底，文字改深蓝 ============ */
   body.hh-mobile-shell #start-screen {
