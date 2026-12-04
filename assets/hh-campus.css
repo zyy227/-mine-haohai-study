@@ -544,9 +544,4 @@
   body.hh-mobile-shell .download-fab,
   body.hh-mobile-shell .install-guide { color: #fff !important; }
 
-  /* 手机端 logo 用白底蓝 H；桌面端继续用 favicon.svg 的渐变版 */
-  body.hh-mobile-shell img[src="favicon.svg"],
-  body.hh-mobile-shell img[src="/favicon.svg"] {
-    content: url('../favicon-mobile.svg');
-  }
 }

@@ -15,9 +15,9 @@
   'use strict';
 
   var DEFAULT = {
-    enableSplashSkip: true,    // 手机打开 App 自动直达主界面，跳过启动页动画（配合无图启动屏）
-    splashDelay: 120,
-    resetModuleOnStart: true,  // 冷启动回到首页，避免 WebView 恢复上次的课程模块/滚动位置
+    enableSplashSkip: false,   // 手机打开后停在首页，等用户自己点功能
+    splashDelay: 80,
+    startModule: 'courses',    // 界面就绪后进入课程页
     moveAdminToMine: true,
     enableNavStickFix: true
   };
@@ -38,23 +38,27 @@
   /* ---- 1) 启动：跳过启动界面，直接进入主界面 ---- */
   function autoEnterMain() {
     if (!CFG.enableSplashSkip || !isMobile()) return;
-    // 已进主界面 / 有明确 hash 跳转意图时不处理
     var main = document.getElementById('main-screen');
     if (main && main.style.display === 'block') return;
     if (location.hash && location.hash !== '#main') return;
-    setTimeout(function () {
-      if (typeof window.enterMain === 'function') {
-        try { window.enterMain('all'); } catch (e) {}
+
+    var tries = 0;
+    function go() {
+      if (typeof window.enterMain !== 'function' || typeof window.p0Show !== 'function') {
+        if (++tries <= 40) setTimeout(go, 50);
+        return;
       }
-      // 冷启动强制回到首页顶部：WebView 会恢复上次的模块/滚动位置，
-      // 不重置就会从首页直接落到课程那一栏。
-      if (CFG.resetModuleOnStart) {
-        setTimeout(function () {
-          try { if (typeof window.p0Show === 'function') window.p0Show('all'); } catch (e) {}
-          try { window.scrollTo(0, 0); } catch (e) {}
-        }, 900);
-      }
-    }, CFG.splashDelay);
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          try { window.enterMain('all'); } catch (e) {}
+          setTimeout(function () {
+            try { window.p0Show(CFG.startModule || 'courses'); } catch (e) {}
+            try { window.scrollTo(0, 0); } catch (e) {}
+          }, 60);
+        });
+      });
+    }
+    setTimeout(go, CFG.splashDelay);
   }
 
   /* ---- 2) 管理后台按钮：移到「我的 → 头像右边」 ---- */
@@ -146,6 +150,5 @@
     if (!isMobile()) return;   // 手机端专属；PC 端保持原样
     fixNav();
     watchAdmin();
-    autoEnterMain();
   });
 })();

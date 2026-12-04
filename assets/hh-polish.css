@@ -80,13 +80,15 @@ body.hh-mobile-shell #ai-ball {
 }
 
 /* ===== ③ AI 助手小人：白色云朵精灵（轻量版：小尺寸 + 低光效 + 慢动画） ===== */
+#ai-ball,
 #ai-ball.hh-mascot-host {
-    background: radial-gradient(circle at 50% 42%, #fff1c4 0%, #ffd166 38%, #d99a2b 66%, rgba(217,154,43,0.04) 72%);
-    box-shadow: 0 2px 12px rgba(220,150,30,0.3);
+    background: transparent !important;
+    box-shadow: none !important;
     animation: none;
-    overflow: visible;
 }
-#ai-ball.hh-mascot-host::after { display: none; }
+#ai-ball::after,
+#ai-ball .ai-chip-ring,
+#ai-ball .ai-chip-icon { display: none !important; }
 
 .hh-mascot {
     position: relative;
@@ -103,7 +105,7 @@ body.hh-mobile-shell #ai-ball {
     width: 66px; height: 66px;
     margin: -33px 0 0 -33px;
     border-radius: 50%;
-    background: conic-gradient(from 0deg, #fff3c9, #ffd166, #d99a2b, #fff3c9, #ffd166, #d99a2b, #fff3c9);
+    background: #2f6fed;
     -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
     mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
     animation: hh-mascot-spin 4.2s linear infinite;
