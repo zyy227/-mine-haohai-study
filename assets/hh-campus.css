@@ -555,4 +555,9 @@
   body.hh-mobile-shell .download-fab,
   body.hh-mobile-shell .install-guide { color: #fff !important; }
 
+  /* APP 启动瞬间 WebView 首帧视口未稳定，欢迎页内容会被压扁露在原生启动页上方。
+     让内容延迟到布局稳定后再淡入，避免那段脏画面。 */
+  @keyframes hh-start-in { from { opacity: 0; } to { opacity: 1; } }
+  #start-screen > * { animation: hh-start-in .3s ease .45s both; }
+
 }
