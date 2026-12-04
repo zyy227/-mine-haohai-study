@@ -301,7 +301,6 @@
         }
         #ai-ball:hover { transform: scale(1.06); }
         #ai-ball:active { cursor: grabbing; transform: scale(1.1); }
-        .ai-chip-icon { width: 50px; height: 50px; object-fit: cover; border-radius: 50%; pointer-events: none; z-index: 1; }
 
         #ai-chat-panel {
             position: fixed; right: auto; bottom: auto; width: 350px; height: 500px;
@@ -471,7 +470,6 @@
 
             /* --- AI 悬浮球与面板：贴边小尺寸 + 全宽面板 --- */
             #ai-ball { width: 52px; height: 52px; right: 16px; bottom: 16px; }
-            .ai-chip-icon { width: 42px; height: 42px; }
             #ai-chat-panel {
                 position: fixed !important;
                 left: 8px !important;
@@ -853,10 +851,7 @@
 
     <!-- ================= 🌟 AI 助手区 ================= -->
     <!-- 悬浮球 -->
-    <div id="ai-ball">
-
-        <img class="ai-chip-icon" src="ai-orb.jpg" alt="AI 助手">
-    </div>
+    <div id="ai-ball"></div>
 
     <!-- 聊天面板 -->
     <div id="ai-chat-panel">
@@ -2958,7 +2953,7 @@ const FALLBACK_MODEL = 'openrouter/free';
 <script src="assets/p0.js?v=20261123b"></script>
 <script src="assets/hh-plus.js?v=20261123b"></script>
 <script src="assets/hh-mobile.js?v=20261203f"></script>
-<script src="assets/hh-polish.js?v=20261201a"></script>
+<script src="assets/hh-polish.js?v=20261204a"></script>
 <script src="assets/hh-icons.js?v=20261128a"></script>
 <script src="assets/hh-mobile-fix.js?v=20261203e"></script>
 <script>
