@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+﻿﻿﻿﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
@@ -7,7 +7,7 @@
     <script src="assets/hh-cache.js?v=20261203a"></script>
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <!-- PWA：可添加到手机主屏幕、全屏运行 -->
-    <link rel="manifest" href="manifest.json">
+    <link rel="manifest" href="manifest.json?v=20261203g">
     <meta name="theme-color" content="#004085">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -18,29 +18,9 @@
     <link rel="stylesheet" href="assets/hh-plus.css?v=20261123b">
     <link rel="stylesheet" href="assets/hh-mobile.css?v=20261123b">
     <link rel="stylesheet" href="assets/hh-polish.css?v=20261204e">
-    <link rel="stylesheet" href="assets/stellar.css?v=20261203e">
+    <link rel="stylesheet" href="assets/holo-welcome.css?v=20261206c">
     <link rel="stylesheet" href="assets/hh-design.css?v=20261203e">
     <title>浩海 study · 校园课程与组队</title>
-    <style>
-        /* 星空页关键兜底：即使 stellar.css 因缓存/网络没加载，也不会把
-           logo 和文字按默认布局铺满整个页面。 */
-        #stellar-overlay { display: none; position: fixed; inset: 0; z-index: 9500; background: #080604; color: #fff; overflow: hidden; }
-        #stellar-overlay.open { display: block; }
-        #stellar-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-        #stellar-overlay .stellar-hud { position: absolute; top: 0; left: 0; right: 0; z-index: 4; display: flex; align-items: center; justify-content: space-between; padding: 18px 24px 0; }
-        #stellar-overlay .stellar-brand { display: flex; align-items: center; gap: 9px; color: #fff; font-size: 18px; font-weight: 800; }
-        #stellar-overlay .stellar-brand img { width: 28px; height: 28px; }
-        #stellar-center { position: absolute; left: 50%; top: 50%; z-index: 5; transform: translate(-50%, -50%); text-align: center; }
-        #stellar-enter { opacity: 0; pointer-events: none; }
-        #stellar-enter.show { opacity: 1; pointer-events: auto; }
-        #stellar-tip { position: fixed; z-index: 9100; opacity: 0; visibility: hidden; }
-        #stellar-tip.show { opacity: 1; visibility: visible; }
-        #stellar-loading { position: absolute; left: 50%; top: 50%; z-index: 6; transform: translate(-50%, -50%); }
-        #stellar-module-backdrop { display: none; position: fixed; inset: 0; z-index: 9998; }
-        #stellar-module-close { display: none; position: fixed; z-index: 10001; }
-        body.stellar-module-open #stellar-module-backdrop { display: block; }
-        body.stellar-module-open #stellar-module-close { display: flex; }
-</style>
     <style>
         /* ========== 全局与基础样式 ========== */
         /* 统一盒模型：修复手机上 width:100vw + 内边距导致搜索框右侧按钮被挤出屏幕 */
@@ -545,26 +525,25 @@
 </head>
 <body>
 
-    <!-- ================= 桌面端专属：星空欢迎页 / 星空导航 ================= -->
-    <div id="stellar-overlay" aria-hidden="true">
-        <canvas id="stellar-canvas"></canvas>
-        <div class="stellar-hud">
-            <div class="stellar-brand"><img src="favicon.svg" alt=""><span>浩海<span class="study">study</span></span></div>
-            <button id="stellar-back" type="button">← 返回浩海</button>
+    <!-- ================= 桌面端专属：全息鲸鱼欢迎页 ================= -->
+    <div id="hh-whale-overlay" aria-hidden="true">
+        <canvas id="hh-whale-canvas"></canvas>
+        <div class="hh-whale-hud">
+            <div class="hh-whale-brand"><img src="favicon.svg" alt=""><span>浩海<span class="study">study</span></span></div>
+            <button id="hh-whale-back" type="button" style="display:none;">← 返回浩海</button>
         </div>
-        <div id="stellar-center">
-            <div class="stellar-kicker">HAOHAI · CAMPUS</div>
-            <button id="stellar-enter" type="button">进入浩海</button>
-            <div class="stellar-hint" id="stellar-hint">点击进入浩海，开始探索</div>
+        <div id="hh-whale-center">
+            <div id="hh-whale-kicker">HAOHAI · CAMPUS</div>
+            <button id="hh-whale-enter" type="button">进入浩海</button>
+            <div id="hh-whale-hint">移动鼠标靠近鲸鱼，按住鼠标让粒子聚拢</div>
         </div>
-        <div id="stellar-tip" role="status">
-            <span id="stellar-tip-title"></span>
-            <span id="stellar-tip-desc"></span>
+        <button id="hh-whale-gesture" type="button">开启手势模式</button>
+        <div id="hh-whale-cam" aria-hidden="true">
+            <video id="hh-whale-cam-video" autoplay playsinline muted></video>
+            <canvas id="hh-whale-cam-draw"></canvas>
         </div>
-        <div id="stellar-loading">正在进入星空…</div>
+        <div id="hh-whale-loading">鲸鱼正在集结…</div>
     </div>
-    <div id="stellar-module-backdrop"></div>
-    <button id="stellar-module-close" type="button" aria-label="关闭模块">×</button>
 
     <!-- 下载手机版入口（安装到主屏幕/APK 后自动隐藏） -->
     <a class="download-fab" href="/download/" title="下载手机版">📱 下载手机版</a>
@@ -726,7 +705,6 @@
                <button class="nav-back" type="button" onclick="returnToStart()" title="返回首页" aria-label="返回首页">←</button>
                <h2 style="display:flex;align-items:center;gap:8px;"><img src="favicon.svg" alt="logo" style="width:28px;height:28px;">浩海<span class="study-text">study</span></h2>
            </div>
-           <button class="stellar-nav-btn" type="button" onclick="if(window.openStellar)window.openStellar('space')" title="进入星空">🌌 星空</button>
            <div class="auth-area" id="auth-area"></div>
        </div>
         <div class="container">
@@ -2994,24 +2972,23 @@ const FALLBACK_MODEL = 'openrouter/free';
     };
 </script>
 <script>
-    // 桌面端才加载 Three.js 星空，手机端完全不下载这份 544KB 的包
+    // 桌面端才加载欢迎层，手机端完全不下载这几份包
+    // 首访欢迎层是全息鲸鱼（holo-welcome.js），旧 stellar 星空层已下线删除
     (function () {
-        var loaded = false;
-        function boot() {
+        var holoLoaded = false;
+        function isDesktop() {
             var ua = navigator.userAgent || '';
             var iPad = /Macintosh/i.test(ua) && navigator.maxTouchPoints > 1;
-            var desktop = window.innerWidth >= 900 &&
+            return window.innerWidth >= 900 &&
                 !/Android|iPhone|iPad|iPod|Mobile/i.test(ua) && !iPad;
-            if (!desktop) return;
-            document.documentElement.classList.add('stellar-desktop');
-            if (loaded) return;
-            loaded = true;
+        }
+        function boot() {
+            if (!isDesktop()) return;
+            if (holoLoaded) return;
+            holoLoaded = true;
             var script = document.createElement('script');
-            script.src = 'assets/stellar.js?v=20261124c';
+            script.src = 'assets/holo-welcome.js?v=20261206m';
             script.defer = true;
-            script.onerror = function () {
-                document.documentElement.classList.remove('stellar-desktop');
-            };
             document.head.appendChild(script);
         }
         boot();
